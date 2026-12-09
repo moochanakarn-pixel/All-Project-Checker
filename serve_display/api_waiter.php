@@ -5,7 +5,7 @@ error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE);
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/auth_check.php';
 
-// ── Zone filter helpers ──────────────────────────────────────────────────────
+// ── Station filter helpers (Zone + SaleMode) ────────────────────────────────
 
 function tableExists($conn, $table)
 {
@@ -22,32 +22,57 @@ function tableExists($conn, $table)
     return $cache[$table] = $exists;
 }
 
-function resolveZoneFilter($conn)
+function resolveStationFilter($conn)
 {
-    $computerId = (int)CURRENT_COMPUTER_ID;
+    $computerId  = (int)CURRENT_COMPUTER_ID;
+    $local       = getLocalSettings();
+    $saleModeIds = null;
+    $zoneIds     = null;
+
     if ($computerId <= 0) {
-        return getLocalZoneFilter();
+        return getLocalStationFilter($local);
     }
-    if (!tableExists($conn, 'checkeraccesstablezone')) {
-        return getLocalZoneFilter();
+
+    if (tableExists($conn, 'checkeraccesssalemode')) {
+        $stmt = $conn->prepare('SELECT SaleModeID FROM checkeraccesssalemode WHERE ComputerID = ?');
+        $stmt->bind_param('i', $computerId);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $ids = array();
+        while ($row = $res->fetch_assoc()) { $ids[] = (int)$row['SaleModeID']; }
+        $stmt->close();
+        $saleModeIds = $ids; // [] = ไม่กรอง (POS intent)
     }
-    $stmt = $conn->prepare('SELECT ZoneID FROM checkeraccesstablezone WHERE ComputerID = ?');
-    $stmt->bind_param('i', $computerId);
-    $stmt->execute();
-    $res  = $stmt->get_result();
-    $ids  = array();
-    while ($row = $res->fetch_assoc()) { $ids[] = (int)$row['ZoneID']; }
-    $stmt->close();
-    return array('allowed_zone_ids' => $ids); // [] = ไม่กรอง (POS intent)
+
+    if (tableExists($conn, 'checkeraccesstablezone')) {
+        $stmt = $conn->prepare('SELECT ZoneID FROM checkeraccesstablezone WHERE ComputerID = ?');
+        $stmt->bind_param('i', $computerId);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $ids = array();
+        while ($row = $res->fetch_assoc()) { $ids[] = (int)$row['ZoneID']; }
+        $stmt->close();
+        $zoneIds = $ids; // [] = ไม่กรอง (POS intent)
+    }
+
+    $localFilter = getLocalStationFilter($local);
+    if ($saleModeIds === null) $saleModeIds = $localFilter['allowed_sale_mode_ids'];
+    if ($zoneIds     === null) $zoneIds     = $localFilter['allowed_zone_ids'];
+
+    return array(
+        'allowed_sale_mode_ids' => $saleModeIds,
+        'allowed_zone_ids'      => $zoneIds,
+    );
 }
 
-function getLocalZoneFilter()
+function getLocalStationFilter($local = null)
 {
-    $s   = getLocalSettings();
-    $ids = isset($s['allowed_zone_ids']) && is_array($s['allowed_zone_ids'])
-        ? array_map('intval', $s['allowed_zone_ids'])
-        : array();
-    return array('allowed_zone_ids' => $ids);
+    if ($local === null) $local = getLocalSettings();
+    $smIds = isset($local['allowed_sale_mode_ids']) && is_array($local['allowed_sale_mode_ids'])
+        ? array_map('intval', $local['allowed_sale_mode_ids']) : array();
+    $zIds  = isset($local['allowed_zone_ids']) && is_array($local['allowed_zone_ids'])
+        ? array_map('intval', $local['allowed_zone_ids']) : array();
+    return array('allowed_sale_mode_ids' => $smIds, 'allowed_zone_ids' => $zIds);
 }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -103,14 +128,18 @@ try {
     $conn = getDbConnection();
 
     if ($action === 'list_pending') {
-        $zoneFilter     = resolveZoneFilter($conn);
-        $allowedZoneIds = $zoneFilter['allowed_zone_ids'];
-        $needZoneJoin   = !empty($allowedZoneIds);
-        $zoneJoinSql    = $needZoneJoin
+        $stationFilter      = resolveStationFilter($conn);
+        $allowedZoneIds     = $stationFilter['allowed_zone_ids'];
+        $allowedSaleModeIds = $stationFilter['allowed_sale_mode_ids'];
+        $needZoneJoin       = !empty($allowedZoneIds);
+        $zoneJoinSql        = $needZoneJoin
             ? "\n            LEFT JOIN tableno tn ON tn.TableID = o.TableID AND tn.Deleted = 0"
             : '';
-        $zoneWhereSql   = $needZoneJoin
+        $zoneWhereSql       = $needZoneJoin
             ? "\n              AND tn.ZoneID IN (" . implode(',', $allowedZoneIds) . ")"
+            : '';
+        $saleModeWhereSql   = !empty($allowedSaleModeIds)
+            ? "\n              AND o.SaleModeID IN (" . implode(',', $allowedSaleModeIds) . ")"
             : '';
 
         $sql = "
@@ -141,7 +170,7 @@ try {
             LEFT JOIN ordertransactionfront tr ON tr.TransactionID = o.TransactionID AND tr.ComputerID = o.ComputerID
             LEFT JOIN orderdetailfront od ON od.ProcessID = o.ProcessID AND od.ProcessID > 0{$zoneJoinSql}
             WHERE o.ProcessStatus IN (1, 4)
-              AND COALESCE(o.FinishDateTime, o.SubmitOrderDateTime) >= NOW() - INTERVAL 24 HOUR{$zoneWhereSql}
+              AND COALESCE(o.FinishDateTime, o.SubmitOrderDateTime) >= NOW() - INTERVAL 24 HOUR{$saleModeWhereSql}{$zoneWhereSql}
             ORDER BY o.FinishDateTime ASC
         ";
         $result = $conn->query($sql);
@@ -166,7 +195,7 @@ try {
                    c.ProcessStatus, c.SubmitOrderDateTime
             FROM orderprocessdetailfront c{$cookZoneJoin}
             WHERE c.ProcessStatus IN (0, 2)
-              AND c.SubmitOrderDateTime >= NOW() - INTERVAL 24 HOUR{$cookZoneWhere}
+              AND c.SubmitOrderDateTime >= NOW() - INTERVAL 24 HOUR{$saleModeWhereSql}{$cookZoneWhere}
             ORDER BY c.TableID ASC, c.SubmitOrderDateTime ASC
         ";
         $cookResult = $conn->query($cookSql);
@@ -208,7 +237,7 @@ try {
         } catch (Exception $e) {}
 
         $conn->close();
-        jsonResponse(['success' => true, 'rows' => $rows, 'cooking' => $cooking, 'cooking_rows' => $cookingRows, 'allowed_printer_ids' => $allowedPrinterIds, 'allowed_zone_ids' => $allowedZoneIds, 'sale_modes' => $saleModes]);
+        jsonResponse(['success' => true, 'rows' => $rows, 'cooking' => $cooking, 'cooking_rows' => $cookingRows, 'allowed_printer_ids' => $allowedPrinterIds, 'allowed_sale_mode_ids' => $allowedSaleModeIds, 'allowed_zone_ids' => $allowedZoneIds, 'sale_modes' => $saleModes]);
 
     } elseif ($action === 'serve_item') {
         $plid  = (int)($_POST['ProductLevelID'] ?? 0);

@@ -13,6 +13,7 @@ return array (
   'sound_enabled' => 0,
   'barcode_camera_enabled' => 1,
   'kds_two_step_checkout' => 0,
-  // legacy — ใช้เมื่อไม่มี DB table checkeraccesstablezone; ถ้ามี table แล้ว key นี้ถูก ignore
+  // legacy — ใช้เมื่อไม่มี DB table; ถ้ามี table แล้ว key เหล่านี้ถูก ignore อัตโนมัติ
+  // 'allowed_sale_mode_ids' => array(1),
   // 'allowed_zone_ids' => array(1, 2),
 );
