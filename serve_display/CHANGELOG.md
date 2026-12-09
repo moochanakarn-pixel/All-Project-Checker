@@ -1,5 +1,19 @@
 # Serve Display — Changelog
 
+## v1.3.0 (2026-12-09)
+
+### ฟีเจอร์ใหม่
+
+| ฟีเจอร์ | รายละเอียด |
+|---|---|
+| **Zone filter (By Zone)** | กรองโต๊ะตาม Table Zone — อ่านจาก DB table `checkeraccesstablezone` ก่อน fallback ไป `allowed_zone_ids` ใน settings.local.php; ไม่มี row ใน DB = แสดงทุกโซน (ตาม POS intent); `ComputerID = 0` = ใช้ local ทั้งหมด |
+
+### หมายเหตุ
+- ต้องตั้งค่าผ่านหน้า "Manage Computer Checker" ใน POS ฝั่ง POS เป็นผู้ write, Serve Display อ่านอย่างเดียว
+- `allowed_zone_ids` ใน settings.local.php เป็น legacy — ถูก ignore อัตโนมัติเมื่อ DB table มีอยู่
+
+---
+
 ## v1.2.0 (2026-05-17)
 
 ### ฟีเจอร์ใหม่
