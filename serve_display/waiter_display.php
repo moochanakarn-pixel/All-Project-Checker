@@ -1419,6 +1419,7 @@ document.addEventListener('keydown', e => {
 
   if (e.key === 'Enter') {
     if (barcodeBuffer.length >= BARCODE_MIN_LENGTH) {
+      e.preventDefault();
       const buf = barcodeBuffer;
       barcodeBuffer = '';
       hideScanDigitBar();
@@ -1427,7 +1428,7 @@ document.addEventListener('keydown', e => {
     return;
   }
 
-  if (/^\d$/.test(e.key)) {
+  if (/^[A-Za-z0-9\-_]$/.test(e.key)) {
     barcodeBuffer += e.key;
     showScanDigitBar(barcodeBuffer);
     clearTimeout(barcodeTimer);
@@ -1454,7 +1455,7 @@ function serveBarcodeCode(raw) {
   if (!pid) return;
 
   const now = Date.now();
-  if (pid === lastScanPid && now - lastScanTime < 1500) return;
+  if (pid === lastScanPid && now - lastScanTime < 3000) return;
   lastScanPid  = pid;
   lastScanTime = now;
 
@@ -1543,7 +1544,7 @@ async function scanFrame() {
       flash.classList.add('show');
       setTimeout(() => flash.classList.remove('show'), 180);
       serveBarcodeCode(code);
-      setTimeout(() => { camCooldown = false; }, 1500);
+      setTimeout(() => { camCooldown = false; }, 3000);
     }
     isDetecting = false; // Bug fix: reset ทุกครั้งหลัง detect เสร็จ
   }

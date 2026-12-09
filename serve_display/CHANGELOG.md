@@ -1,5 +1,15 @@
 # Serve Display — Changelog
 
+## v1.3.2 (2026-12-09)
+
+### 🐛 Bug Fixes
+- **[Barcode] Camera cooldown 1500→3000ms** — ถ้า API ใช้เวลา >1500ms กล้องจะสแกนซ้ำทำให้เสิร์ฟซ้ำ 2 ครั้ง; แก้เป็น 3000ms ตาม checker v1.12.2
+- **[Barcode] Keyboard cooldown 1500→3000ms** — ปัญหาเดียวกับกล้อง แต่เกิดจาก barcode gun อ่านเร็ว
+- **[Barcode] Keyboard รับแค่ตัวเลข** — QR code แบบ alphanumeric จาก keyboard gun ไม่ผ่าน; แก้ regex เป็น `[A-Za-z0-9\-_]`
+- **[Barcode] Enter key double-action** — เพิ่ม `e.preventDefault()` ตอนกด Enter ป้องกัน event ลามไปกดปุ่มที่ focus อยู่ด้วย
+
+---
+
 ## v1.3.1 (2026-12-09)
 
 ### ฟีเจอร์ใหม่
