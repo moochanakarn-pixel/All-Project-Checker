@@ -335,7 +335,6 @@ body{
 
 /* SALE-MODE SECTION SEPARATOR */
 .mode-sep{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;font-size:13px;font-weight:700;color:var(--text);letter-spacing:.3px;margin-top:4px}
-.mode-sep-icon{font-size:16px;line-height:1}
 
 /* LOADING */
 .loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;gap:14px;color:var(--muted);grid-column:1/-1}
@@ -1275,7 +1274,6 @@ function render() {
   modeIds.forEach(smId => {
     if (multiMode) {
       const name = saleModes[smId] || (smId === 0 ? _('default_mode') : `Mode ${smId}`);
-      const icon = saleModeIcon(smId, name);
       parts.push(`<div class="mode-sep">${escHtml(name)}</div>`);
     }
     modeGroups[smId].forEach(t => parts.push(buildCard(t, filter === 'done')));
@@ -1320,7 +1318,7 @@ function buildCard(t, allowUnserve = false) {
   const pill = allDone
     ? `<span class="pill p-done">${_('pill_all_done')}</span>`
     : served > 0
-      ? `<span class="pill p-part">⏳ ${served}/${total}</span>`
+      ? `<span class="pill p-part">${served}/${total}</span>`
       : `<span class="pill p-rdy">${_('pill_rdy')}</span>`;
 
   const t0  = t.earliest ? new Date(t.earliest.replace(' ', 'T')) : null;
