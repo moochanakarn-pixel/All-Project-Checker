@@ -148,13 +148,15 @@ try {
         $allowedZoneIds     = $stationFilter['allowed_zone_ids'];
         $allowedSaleModeIds = $stationFilter['allowed_sale_mode_ids'];
         $hasSaleModeCol     = columnExists($conn, 'orderprocessdetailfront', 'SaleModeID');
+        $hasTableno         = tableExists($conn, 'tableno');
         $needZoneJoin       = !empty($allowedZoneIds);
-        $zoneJoinSql        = $needZoneJoin
+        $zoneJoinSql        = $hasTableno
             ? "\n            LEFT JOIN tableno tn ON tn.TableID = o.TableID AND tn.Deleted = 0"
             : '';
-        $zoneWhereSql       = $needZoneJoin
+        $zoneWhereSql       = ($hasTableno && $needZoneJoin)
             ? "\n              AND tn.ZoneID IN (" . implode(',', $allowedZoneIds) . ")"
             : '';
+        $zoneIdSelect       = $hasTableno ? "COALESCE(tn.ZoneID, 0)" : "0";
         $saleModeWhereSql     = ($hasSaleModeCol && !empty($allowedSaleModeIds))
             ? "\n              AND o.SaleModeID IN (" . implode(',', $allowedSaleModeIds) . ")"
             : '';
@@ -184,7 +186,8 @@ try {
                 TRIM(COALESCE(tr.QueueName, '')) AS QueueName,
                 " . ($hasSaleModeCol ? "COALESCE(o.SaleModeID, 0)" : "0") . " AS SaleModeID,
                 TRIM(COALESCE(od.Comment, '')) AS ItemComment,
-                COALESCE(od.Price, 0) AS ItemPrice
+                COALESCE(od.Price, 0) AS ItemPrice,
+                {$zoneIdSelect} AS ZoneID
             FROM orderprocessdetailfront o
             LEFT JOIN staffs s ON s.StaffID = o.ServingStaffID AND o.ServingStaffID > 0
             LEFT JOIN ordertransactionfront tr ON tr.TransactionID = o.TransactionID AND tr.ComputerID = o.ComputerID
@@ -202,10 +205,10 @@ try {
         }
 
         // ดึงรายละเอียดรายการที่ยังอยู่ในครัว (ProcessStatus 0=รอทำ, 2=กำลังทำ)
-        $cookZoneJoin  = $needZoneJoin
+        $cookZoneJoin  = ($hasTableno && $needZoneJoin)
             ? "\n            LEFT JOIN tableno tn ON tn.TableID = c.TableID AND tn.Deleted = 0"
             : '';
-        $cookZoneWhere = $needZoneJoin
+        $cookZoneWhere = ($hasTableno && $needZoneJoin)
             ? "\n              AND tn.ZoneID IN (" . implode(',', $allowedZoneIds) . ")"
             : '';
         $cookSql = "

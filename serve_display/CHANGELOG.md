@@ -1,5 +1,13 @@
 # Serve Display — Changelog
 
+## v1.3.7 (2026-12-11)
+
+### ✨ ฟีเจอร์ใหม่
+- **เรียงลำดับ card** — เพิ่มตัวเลือก 3 แบบในหน้าตั้งค่า: ⏱ เวลา (รอนานสุดก่อน, default), 🔢 โต๊ะ (เรียงชื่อโต๊ะ natural sort), 📍 โซน (เรียงตาม ZoneID แล้วตามชื่อโต๊ะ); บันทึกลง localStorage
+- **API: ส่ง ZoneID ต่อ row** — LEFT JOIN tableno ทุก request เพื่อให้ sort by zone ทำงานได้ (ถ้า DB ไม่มีตาราง tableno จะ fallback เป็น 0)
+
+---
+
 ## v1.3.6 (2026-12-11)
 
 ### ✨ ฟีเจอร์ใหม่

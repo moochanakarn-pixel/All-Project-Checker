@@ -469,6 +469,8 @@ body{
 .s-font-wrap{display:flex;gap:5px}
 .s-font-btn{padding:6px 14px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;border:1.5px solid var(--line);background:#fff;font-family:inherit;transition:all .15s;min-width:36px;text-align:center}
 .s-font-btn.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.s-sort-btn{padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:#fff;font-family:inherit;transition:all .15s}
+.s-sort-btn.on{background:var(--primary);border-color:var(--primary);color:#fff}
 /* font-size overrides */
 body[data-font="M"] .tbl-num{font-size:17px}
 body[data-font="M"] .tbl-name{font-size:19px}
@@ -694,6 +696,14 @@ body[data-font="L"] .m-item{font-size:14px}
           </div>
         </div>
         <div class="s-row">
+          <div class="s-label" id="s-lbl-sort">เรียงลำดับ</div>
+          <div class="s-cols-wrap">
+            <button class="s-sort-btn" data-sort="time"  onclick="setSortOrder('time')">⏱ เวลา</button>
+            <button class="s-sort-btn" data-sort="table" onclick="setSortOrder('table')">🔢 โต๊ะ</button>
+            <button class="s-sort-btn" data-sort="zone"  onclick="setSortOrder('zone')">📍 โซน</button>
+          </div>
+        </div>
+        <div class="s-row">
           <div class="s-label" id="s-lbl-thresh">⏱ แจ้งเตือนเวลารอ</div>
           <div class="s-thresh-wrap">
             <div class="s-thresh-grp">
@@ -823,6 +833,7 @@ const LANGS = {
     s_refresh_opts:['10 วินาที','15 วินาที','30 วินาที','60 วินาที'],
     s_cols_auto:'Auto',
     s_lbl_font:'ขนาดตัวอักษร',
+    s_lbl_sort:'เรียงลำดับ',s_sort_time:'⏱ เวลา',s_sort_table:'🔢 โต๊ะ',s_sort_zone:'📍 โซน',
     s_lbl_sound:'🔔 เสียงแจ้งเตือนเมื่อมีออเดอร์ใหม่',
     s_lbl_barcode:'📷 ระบบสแกนบาร์โค้ด (กล้อง + เครื่องยิง)',
     s_lbl_lang:'ภาษา / Language',
@@ -878,6 +889,7 @@ const LANGS = {
     s_refresh_opts:['10 seconds','15 seconds','30 seconds','60 seconds'],
     s_cols_auto:'Auto',
     s_lbl_font:'Font Size',
+    s_lbl_sort:'Sort by',s_sort_time:'⏱ Time',s_sort_table:'🔢 Table',s_sort_zone:'📍 Zone',
     s_lbl_sound:'🔔 Sound alert on new order',
     s_lbl_barcode:'📷 Barcode scanner (camera + gun)',
     s_lbl_lang:'Language',
@@ -933,6 +945,8 @@ function applyLang(){
   setTxt('s-lbl-refresh',_('s_lbl_refresh'));
   setTxt('s-lbl-cols',_('s_lbl_cols'));
   setTxt('s-lbl-font',_('s_lbl_font'));
+  setTxt('s-lbl-sort',_('s_lbl_sort'));
+  document.querySelectorAll('.s-sort-btn').forEach(b=>{b.textContent=_('s_sort_'+b.dataset.sort);});
   setTxt('s-lbl-sound',_('s_lbl_sound'));
   setTxt('s-lbl-barcode',_('s_lbl_barcode'));
   setTxt('s-lbl-lang-setting',_('s_lbl_lang'));
@@ -994,6 +1008,25 @@ function setFontSize(s){
   fontSizeKey=s;
   localStorage.setItem('waiter_font',s);
   applyFontSize();
+}
+
+/* ============================================================
+   SORT ORDER
+============================================================ */
+let sortOrder = localStorage.getItem('waiter_sort') || 'time';
+function naturalCmp(a, b){
+  return String(a).localeCompare(String(b), undefined, {numeric:true, sensitivity:'base'});
+}
+function applySortOrder(){
+  document.querySelectorAll('.s-sort-btn').forEach(b=>{
+    b.classList.toggle('on', b.dataset.sort === sortOrder);
+  });
+}
+function setSortOrder(s){
+  sortOrder=s;
+  localStorage.setItem('waiter_sort',s);
+  applySortOrder();
+  render();
 }
 
 const API ='api_waiter.php';
@@ -1093,6 +1126,7 @@ function groupByTable(rows) {
       tableName:  r.DisplayTableName || String(r.TableID),
       queueName:  r.QueueName || '',
       saleModeId: smId,
+      zoneId:     parseInt(r.ZoneID, 10) || 0,
       isDelivery: isDelivery,
       earliest:   r.FinishDateTime || r.SubmitOrderDateTime || '',
       rows: []
@@ -1155,6 +1189,16 @@ function render() {
     const q = search.toLowerCase();
     shown = shown.filter(t => String(t.tableName).toLowerCase().includes(q) || String(t.tableId).includes(q));
   }
+
+  shown.sort((a, b) => {
+    if (sortOrder === 'table') return naturalCmp(a.tableName, b.tableName);
+    if (sortOrder === 'zone') {
+      const zd = a.zoneId - b.zoneId;
+      if (zd !== 0) return zd;
+      return naturalCmp(a.tableName, b.tableName);
+    }
+    return a.earliest.localeCompare(b.earliest);
+  });
 
   if (!shown.length) {
     const emptyMsg = filter === 'done'
@@ -2079,6 +2123,7 @@ applyBarcodeEnabled();
 applyLang();
 applyGridCols();
 applyFontSize();
+applySortOrder();
 document.getElementById('loginInput').addEventListener('keydown', e => {
   if (e.key === 'Enter') doLogin();
 });
