@@ -47,7 +47,7 @@ body{
 }
 .hdr-inner{max-width:1920px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .hdr-l{display:flex;align-items:center;gap:10px}
-.hdr-icon{width:40px;height:40px;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.hdr-icon{width:40px;height:40px;border-radius:12px;flex-shrink:0;object-fit:cover}
 .hdr-title{font-size:18px;font-weight:700;line-height:1.1}
 .hdr-sub{font-size:11px;opacity:.9;font-weight:700;margin-top:2px}
 .hdr-r{display:flex;align-items:center;gap:8px}
@@ -550,7 +550,7 @@ body[data-font="L"] .m-item{font-size:14px}
 <!-- HEADER -->
 <div class="hdr">
   <div class="hdr-l" id="hdrLogo" title="กดสามครั้งเพื่อตั้งค่า">
-    <div class="hdr-icon">🍽️</div>
+    <img src="icon-192.png" class="hdr-icon" alt="">
     <div>
       <div class="hdr-title" id="hdrTitle">เสิร์ฟอาหาร</div>
       <div class="hdr-sub">Serve Display</div>
@@ -1210,7 +1210,7 @@ function render() {
       kTables = kTables.filter(t => String(t.tableName).toLowerCase().includes(q) || String(t.tableId).includes(q));
     }
     if (!kTables.length) {
-      el.innerHTML = `<div class="empty"><div class="ico">🍳</div><h3>${_('empty_kitchen')}</h3><p></p></div>`;
+      el.innerHTML = `<div class="empty"><h3>${_('empty_kitchen')}</h3><p></p></div>`;
       return;
     }
     el.innerHTML = kTables.map(t => buildKitchenCard(t)).join('');
@@ -1255,9 +1255,9 @@ function render() {
 
   if (!shown.length) {
     const emptyMsg = filter === 'done'
-      ? { ico: '📋', h: _('empty_done'), p: '' }
-      : { ico: '🎉', h: _('empty_wait'), p: _('empty_wait_sub') };
-    el.innerHTML = `<div class="empty"><div class="ico">${emptyMsg.ico}</div><h3>${emptyMsg.h}</h3><p>${emptyMsg.p}</p></div>`;
+      ? { h: _('empty_done'), p: '' }
+      : { h: _('empty_wait'), p: _('empty_wait_sub') };
+    el.innerHTML = `<div class="empty"><h3>${emptyMsg.h}</h3><p>${emptyMsg.p}</p></div>`;
     return;
   }
 
