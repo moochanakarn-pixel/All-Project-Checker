@@ -1,5 +1,13 @@
 # Serve Display — Changelog
 
+## v1.4.0 (2026-12-11)
+
+### 🎨 UI
+- **ลบ emoji ออกจากหน้าจอหลัก** — filter tab (รอเสิร์ฟ / เสิร์ฟแล้ว / อยู่ในครัว), pill badge บน card, meta row (เวลา / จำนวน / สถานะ), item rows (ชื่อเซต / comment / ชื่อผู้เสิร์ฟ / เวลา), ปุ่ม serve/unserve, toast message, elapsed time badge, queue badge; คง 📷 ไว้บนปุ่มกล้องและ icon ใน settings เพราะทำหน้าที่เป็น icon แทนคำ
+- **kitchen tab status indicator** — แทน 🍳/⏳ ด้วย dot สีแดง/เทาขนาดเล็ก (8px) แสดงสถานะกำลังทำ/รอทำ
+
+---
+
 ## v1.3.9 (2026-12-11)
 
 ### 🐛 Bug Fixes

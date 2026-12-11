@@ -584,9 +584,9 @@ body[data-font="L"] .m-item{font-size:14px}
 <!-- STICKY FILTER + SEARCH -->
 <div class="sticky-bar">
   <div class="fbar">
-    <button class="fbtn on" id="fb-wait"    onclick="setFilter('wait')"><span id="fb-wait-lbl">⏳ รอเสิร์ฟ</span> <span class="cnt" id="fc-wait">-</span></button>
-    <button class="fbtn"    id="fb-done"    onclick="setFilter('done')"><span id="fb-done-lbl">✅ เสิร์ฟแล้ว</span> <span class="cnt" id="fc-done">-</span></button>
-    <button class="fbtn"    id="fb-kitchen" onclick="setFilter('kitchen')"><span id="fb-kitchen-lbl">🍳 อยู่ในครัว</span> <span class="cnt" id="fc-kitchen">-</span></button>
+    <button class="fbtn on" id="fb-wait"    onclick="setFilter('wait')"><span id="fb-wait-lbl">รอเสิร์ฟ</span> <span class="cnt" id="fc-wait">-</span></button>
+    <button class="fbtn"    id="fb-done"    onclick="setFilter('done')"><span id="fb-done-lbl">เสิร์ฟแล้ว</span> <span class="cnt" id="fc-done">-</span></button>
+    <button class="fbtn"    id="fb-kitchen" onclick="setFilter('kitchen')"><span id="fb-kitchen-lbl">อยู่ในครัว</span> <span class="cnt" id="fc-kitchen">-</span></button>
   </div>
   <div class="sbar">
     <div class="sbar-wrap">
@@ -610,7 +610,7 @@ body[data-font="L"] .m-item{font-size:14px}
   <video class="scan-video" id="scanVideo" autoplay playsinline muted></video>
   <div class="scan-flash" id="scanFlash"></div>
   <div class="scan-ov-head">
-    <span class="scan-ov-title" id="scanOvTitle">📷 สแกนบาร์โค้ด</span>
+    <span class="scan-ov-title" id="scanOvTitle">สแกนบาร์โค้ด</span>
     <button class="scan-ov-close" onclick="stopCamera()">✕</button>
   </div>
   <div class="scan-frame">
@@ -622,7 +622,7 @@ body[data-font="L"] .m-item{font-size:14px}
   <div class="scan-laser"></div>
   <div class="scan-hint-bar" id="scanHintBar">จ่อกล้องไปที่บาร์โค้ด</div>
 </div>
-<div class="scan-digit-bar" id="scanDigitBar">🔍 <span id="scanDigitText"></span></div>
+<div class="scan-digit-bar" id="scanDigitBar"><span id="scanDigitText"></span></div>
 
 <!-- SETTINGS MODAL -->
 <div class="settings-backdrop" id="settingsModal">
@@ -807,34 +807,34 @@ const LANGS = {
     btn_refresh:'รีเฟรช',btn_fullscreen:'เต็มจอ',btn_fullscreen_exit:'ออกจากเต็มจอ',
     login_sub:'กรอกรหัสพนักงานเพื่อเข้าใช้งาน',login_placeholder:'รหัสพนักงาน',
     login_btn:'เข้าสู่ระบบ',login_err_empty:'กรุณากรอกรหัสพนักงาน',
-    filter_wait:'⏳ รอเสิร์ฟ',filter_done:'✅ เสิร์ฟแล้ว',filter_kitchen:'🍳 อยู่ในครัว',
+    filter_wait:'รอเสิร์ฟ',filter_done:'เสิร์ฟแล้ว',filter_kitchen:'อยู่ในครัว',
     search_ph:'ค้นหาโต๊ะ...',loading:'กำลังโหลด...',
     empty_kitchen:'ไม่มีรายการในครัว',empty_wait:'เสิร์ฟครบทุกโต๊ะแล้ว!',
-    empty_wait_sub:'ไม่มีรายการค้าง 👍',empty_done:'ยังไม่มีรายการที่เสิร์ฟแล้ว',
+    empty_wait_sub:'ไม่มีรายการค้าง',empty_done:'ยังไม่มีรายการที่เสิร์ฟแล้ว',
     table_lbl:'โต๊ะ',items_lbl:'รายการ',progress_lbl:'ความคืบหน้า',
-    pill_all_done:'✅ เสิร์ฟครบ',pill_rdy:'🟢 รอเสิร์ฟ',
-    pill_cooking:(i,tt)=>`🍳 กำลังทำ ${i}/${tt}`,
-    pill_waiting:(w)=>`⏳ รอทำ ${w}`,
-    still_cooking:(n)=>`🍳 ยังทำอยู่ ${n}`,default_mode:'ทั่วไป',
+    pill_all_done:'เสิร์ฟครบ',pill_rdy:'รอเสิร์ฟ',
+    pill_cooking:(i,tt)=>`กำลังทำ ${i}/${tt}`,
+    pill_waiting:(w)=>`รอทำ ${w}`,
+    still_cooking:(n)=>`ยังทำอยู่ ${n}`,default_mode:'ทั่วไป',
     btn_serve_all:(n)=>`เสิร์ฟครบ ${n}`,
-    btn_served_done:'✅ เสิร์ฟครบแล้ว',
-    btn_unserve_all:(n)=>`↩️ ยกเลิกเสิร์ฟ ${n}`,
+    btn_served_done:'เสิร์ฟครบแล้ว',
+    btn_unserve_all:(n)=>`ยกเลิกเสิร์ฟ ${n}`,
     confirm_unserve_title:'ยกเลิกการเสิร์ฟ?',
     confirm_unserve_msg:'ต้องการยกเลิกรายการนี้ใช่ไหม',
     confirm_unserve_lbl:'ยกเลิกเสิร์ฟ',
     confirm_unserve_all_title:(n)=>`ยกเลิกเสิร์ฟ ${n}?`,
     confirm_unserve_all_msg:'รายการที่เสิร์ฟแล้วทั้งหมดจะถูกยกเลิก',
     btn_cancel_modal:'ยกเลิก',btn_confirm_modal:'ยืนยัน',
-    toast_login_req:'⚠️ กรุณาล็อกอินก่อน',
-    toast_served:'✅ ติ๊กเสิร์ฟแล้ว',toast_unserved:'↩️ ยกเลิกติ๊ก',
-    toast_serve_fail:'⚠️ บันทึกไม่สำเร็จ',
-    toast_serve_fail_reload:'⚠️ บันทึกไม่สำเร็จ กำลังโหลดใหม่',
-    toast_served_all:(n)=>`✅ เสิร์ฟครบ ${n} แล้ว!`,
-    toast_unserved_all:(n)=>`↩️ ยกเลิกเสิร์ฟ ${n} แล้ว`,
+    toast_login_req:'กรุณาล็อกอินก่อน',
+    toast_served:'ติ๊กเสิร์ฟแล้ว',toast_unserved:'ยกเลิกติ๊ก',
+    toast_serve_fail:'บันทึกไม่สำเร็จ',
+    toast_serve_fail_reload:'บันทึกไม่สำเร็จ กำลังโหลดใหม่',
+    toast_served_all:(n)=>`เสิร์ฟครบ ${n} แล้ว`,
+    toast_unserved_all:(n)=>`ยกเลิกเสิร์ฟ ${n} แล้ว`,
     kitchen_tbl_pfx:'โต๊ะ',
-    scan_title:'📷 สแกนบาร์โค้ด',scan_hint:'จ่อกล้องไปที่บาร์โค้ด',
-    scan_cam_err:(m)=>`❌ เปิดกล้องไม่ได้: ${m}`,
-    scan_already:(id)=>`ℹ️ #${id} เสิร์ฟแล้ว`,scan_not_found:(id)=>`❌ ไม่พบ #${id}`,
+    scan_title:'สแกนบาร์โค้ด',scan_hint:'จ่อกล้องไปที่บาร์โค้ด',
+    scan_cam_err:(m)=>`เปิดกล้องไม่ได้: ${m}`,
+    scan_already:(id)=>`#${id} เสิร์ฟแล้ว`,scan_not_found:(id)=>`ไม่พบ #${id}`,
     settings_title:'ตั้งค่าโปรแกรม',
     s_sec_db:'ฐานข้อมูล',s_sec_display:'การแสดงผล',s_sec_filter:'โซนโต๊ะ',s_sec_info:'ข้อมูลโปรแกรม',
     s_filter_zones:'โซน',s_filter_salemodes:'SaleMode',s_filter_all:'ทั้งหมด',s_filter_none:'—',
@@ -850,13 +850,13 @@ const LANGS = {
     s_lbl_barcode:'📷 ระบบสแกนบาร์โค้ด (กล้อง + เครื่องยิง)',
     s_lbl_lang:'ภาษา / Language',
     s_lbl_thresh:'⏱ แจ้งเตือนเวลารอ',s_thresh_unit:'นาที',
-    elapsed_fmt:(m)=>m<60?`⏱ ${m} นาที`:`⏱ ${Math.floor(m/60)} ชม.${m%60>0?' '+(m%60)+' นาที':''}`,
+    elapsed_fmt:(m)=>m<60?`${m} นาที`:`${Math.floor(m/60)} ชม.${m%60>0?' '+(m%60)+' นาที':''}`,
     s_info_ver:'เวอร์ชั่น',s_info_compid:'Computer ID (active)',
     s_info_compname:'ชื่อสถานี (active)',s_info_staff:'พนักงานที่ login',
-    s_btn_cancel:'ยกเลิก',s_btn_save:'💾 บันทึก',
-    s_save_ok:'✅ บันทึกสำเร็จ — การตั้งค่าจะมีผลเมื่อรีโหลดหน้า',
-    s_save_err:(m)=>`⚠️ บันทึกไม่สำเร็จ: ${m}`,
-    s_load_err:(m)=>`⚠️ โหลดการตั้งค่าไม่ได้: ${m}`,
+    s_btn_cancel:'ยกเลิก',s_btn_save:'บันทึก',
+    s_save_ok:'บันทึกสำเร็จ — การตั้งค่าจะมีผลเมื่อรีโหลดหน้า',
+    s_save_err:(m)=>`บันทึกไม่สำเร็จ: ${m}`,
+    s_load_err:(m)=>`โหลดการตั้งค่าไม่ได้: ${m}`,
     err_load:(m)=>`โหลดข้อมูลไม่ได้: ${m}`,
   },
   en:{
@@ -865,34 +865,34 @@ const LANGS = {
     btn_refresh:'Refresh',btn_fullscreen:'Fullscreen',btn_fullscreen_exit:'Exit Fullscreen',
     login_sub:'Enter your staff code to continue',login_placeholder:'Staff Code',
     login_btn:'Sign In',login_err_empty:'Please enter staff code',
-    filter_wait:'⏳ Pending',filter_done:'✅ Served',filter_kitchen:'🍳 In Kitchen',
+    filter_wait:'Pending',filter_done:'Served',filter_kitchen:'In Kitchen',
     search_ph:'Search table...',loading:'Loading...',
     empty_kitchen:'No items in kitchen',empty_wait:'All tables served!',
-    empty_wait_sub:'No pending items 👍',empty_done:'No served items yet',
+    empty_wait_sub:'No pending items',empty_done:'No served items yet',
     table_lbl:'Table',items_lbl:'items',progress_lbl:'Progress',
-    pill_all_done:'✅ All Served',pill_rdy:'🟢 Pending',
-    pill_cooking:(i,tt)=>`🍳 Cooking ${i}/${tt}`,
-    pill_waiting:(w)=>`⏳ Waiting ${w}`,
-    still_cooking:(n)=>`🍳 Cooking ${n}`,default_mode:'General',
+    pill_all_done:'All Served',pill_rdy:'Pending',
+    pill_cooking:(i,tt)=>`Cooking ${i}/${tt}`,
+    pill_waiting:(w)=>`Waiting ${w}`,
+    still_cooking:(n)=>`Cooking ${n}`,default_mode:'General',
     btn_serve_all:(n)=>`Serve All ${n}`,
-    btn_served_done:'✅ All Served',
-    btn_unserve_all:(n)=>`↩️ Undo ${n}`,
+    btn_served_done:'All Served',
+    btn_unserve_all:(n)=>`Undo ${n}`,
     confirm_unserve_title:'Undo Serve?',
     confirm_unserve_msg:'Cancel this item?',
     confirm_unserve_lbl:'Undo Serve',
     confirm_unserve_all_title:(n)=>`Undo ${n}?`,
     confirm_unserve_all_msg:'All served items will be cancelled',
     btn_cancel_modal:'Cancel',btn_confirm_modal:'Confirm',
-    toast_login_req:'⚠️ Please sign in first',
-    toast_served:'✅ Marked as served',toast_unserved:'↩️ Undo mark',
-    toast_serve_fail:'⚠️ Failed to save',
-    toast_serve_fail_reload:'⚠️ Failed, reloading',
-    toast_served_all:(n)=>`✅ ${n} fully served!`,
-    toast_unserved_all:(n)=>`↩️ Undid serve for ${n}`,
+    toast_login_req:'Please sign in first',
+    toast_served:'Marked as served',toast_unserved:'Undo mark',
+    toast_serve_fail:'Failed to save',
+    toast_serve_fail_reload:'Failed, reloading',
+    toast_served_all:(n)=>`${n} fully served`,
+    toast_unserved_all:(n)=>`Undid serve for ${n}`,
     kitchen_tbl_pfx:'Table',
-    scan_title:'📷 Scan Barcode',scan_hint:'Point camera at barcode',
-    scan_cam_err:(m)=>`❌ Camera error: ${m}`,
-    scan_already:(id)=>`ℹ️ #${id} already served`,scan_not_found:(id)=>`❌ Not found #${id}`,
+    scan_title:'Scan Barcode',scan_hint:'Point camera at barcode',
+    scan_cam_err:(m)=>`Camera error: ${m}`,
+    scan_already:(id)=>`#${id} already served`,scan_not_found:(id)=>`Not found #${id}`,
     settings_title:'Settings',
     s_sec_db:'Database',s_sec_display:'Display',s_sec_filter:'Table Zone',s_sec_info:'App Info',
     s_filter_zones:'Zone',s_filter_salemodes:'SaleMode',s_filter_all:'All',s_filter_none:'—',
@@ -908,13 +908,13 @@ const LANGS = {
     s_lbl_barcode:'📷 Barcode scanner (camera + gun)',
     s_lbl_lang:'Language',
     s_lbl_thresh:'⏱ Wait alert',s_thresh_unit:'min',
-    elapsed_fmt:(m)=>m<60?`⏱ ${m} min`:`⏱ ${Math.floor(m/60)}h${m%60>0?' '+(m%60)+'m':''}`,
+    elapsed_fmt:(m)=>m<60?`${m} min`:`${Math.floor(m/60)}h${m%60>0?' '+(m%60)+'m':''}`,
     s_info_ver:'Version',s_info_compid:'Computer ID (active)',
     s_info_compname:'Station Name (active)',s_info_staff:'Logged-in staff',
-    s_btn_cancel:'Cancel',s_btn_save:'💾 Save',
-    s_save_ok:'✅ Saved — changes take effect on reload',
-    s_save_err:(m)=>`⚠️ Failed to save: ${m}`,
-    s_load_err:(m)=>`⚠️ Could not load settings: ${m}`,
+    s_btn_cancel:'Cancel',s_btn_save:'Save',
+    s_save_ok:'Saved — changes take effect on reload',
+    s_save_err:(m)=>`Failed to save: ${m}`,
+    s_load_err:(m)=>`Could not load settings: ${m}`,
     err_load:(m)=>`Could not load data: ${m}`,
   },
 };
@@ -1276,7 +1276,7 @@ function render() {
     if (multiMode) {
       const name = saleModes[smId] || (smId === 0 ? _('default_mode') : `Mode ${smId}`);
       const icon = saleModeIcon(smId, name);
-      parts.push(`<div class="mode-sep"><span class="mode-sep-icon">${icon}</span>${escHtml(name)}</div>`);
+      parts.push(`<div class="mode-sep">${escHtml(name)}</div>`);
     }
     modeGroups[smId].forEach(t => parts.push(buildCard(t, filter === 'done')));
   });
@@ -1352,22 +1352,22 @@ function buildCard(t, allowUnserve = false) {
       })() : '';
       const onclick = srv ? `onclick="confirmUnserve('${key}')"` : `onclick="tapItem('${key}')"`;
       return `<div class="set-divider${srv ? ' served' : ''}${r._nonKds ? ' nonkds' : ''}" data-key="${key}" ${onclick}>
-        <div class="set-label">📦 ${esc(r.ProductName)}</div>
+        <div class="set-label">${esc(r.ProductName)}</div>
         <div class="set-pid">#${String(r.ProcessID).padStart(6,'0')}</div>
-        ${ft ? `<div class="i-time" style="margin-right:6px">🕐 ${ft}</div>` : ''}
+        ${ft ? `<div class="i-time" style="margin-right:6px">${ft}</div>` : ''}
         ${r._nonKds ? `<span class="nonkds-badge">ครัวอื่น</span>` : `<div class="set-qty">×${parseFloat(r.ProductAmount)}</div>`}
       </div>`;
     }
 
     let tag = '';
     if      (parseInt(r.ProductSetType) < 0) tag = `<span class="tag sub">↳ ในเซต</span>`;
-    else if (r.ProductSetType == 15)          tag = `<span class="tag add">➕ Add-on</span>`;
+    else if (r.ProductSetType == 15)          tag = `<span class="tag add">Add-on</span>`;
 
     const ft = r.FinishDateTime ? (() => {
       const d = new Date(r.FinishDateTime.replace(' ', 'T'));
       return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
     })() : '';
-    const staffLabel = (srv && r.ServingStaffName) ? `<div class="i-staff">👤 ${esc(r.ServingStaffName)}</div>` : '';
+    const staffLabel = (srv && r.ServingStaffName) ? `<div class="i-staff">${esc(r.ServingStaffName)}</div>` : '';
     const onclick = srv ? `onclick="confirmUnserve('${key}')"` : `onclick="tapItem('${key}')"`;
     return `<div class="irow${srv ? ' served' : ''}${r._nonKds ? ' nonkds' : ''}" data-key="${key}" ${onclick}>
       <div class="chk">
@@ -1375,11 +1375,11 @@ function buildCard(t, allowUnserve = false) {
       </div>
       <div class="i-info">
         <div class="i-name">${esc(r.ProductName)}</div>
-        ${r.ItemComment ? `<div class="i-comment">💬 ${esc(r.ItemComment)}</div>` : ''}
+        ${r.ItemComment ? `<div class="i-comment">${esc(r.ItemComment)}</div>` : ''}
         ${tag ? `<div class="i-tags">${tag}</div>` : ''}
       </div>
       ${staffLabel}
-      ${ft ? `<div class="i-time">🕐 ${ft}</div>` : ''}
+      ${ft ? `<div class="i-time">${ft}</div>` : ''}
       <div class="i-qty">×${parseFloat(r.ProductAmount)}</div>
     </div>`;
   }).join('');
@@ -1404,16 +1404,16 @@ function buildCard(t, allowUnserve = false) {
       <div class="tbl-badge">
         <div class="tbl-num">${esc(cardTitle)}</div>
         <div class="tbl-name">${esc(modeLabel)} ${t.isDelivery ? '' : esc(t.tableName)}</div>
-        ${t.isDelivery && t.tableName !== cardTitle ? `<div class="queue-badge">🎫 ${esc(t.tableName)}</div>` : ''}
-        ${!t.isDelivery && t.queueName ? `<div class="queue-badge">🎫 ${esc(t.queueName)}</div>` : ''}
+        ${t.isDelivery && t.tableName !== cardTitle ? `<div class="queue-badge">${esc(t.tableName)}</div>` : ''}
+        ${!t.isDelivery && t.queueName ? `<div class="queue-badge">${esc(t.queueName)}</div>` : ''}
       </div>
       ${elapsedBadge}
       ${pill}
     </div>
     <div class="c-meta">
-      <div class="m-item">🕐 <b>${ts}</b></div>
-      <div class="m-item">🍽️ <b>${total}</b> ${_('items_lbl')}</div>
-      <div class="m-item" style="color:var(--grn)">✅ <b>${served}/${total}</b></div>
+      <div class="m-item"><b>${ts}</b></div>
+      <div class="m-item"><b>${total}</b> ${_('items_lbl')}</div>
+      <div class="m-item" style="color:var(--grn)"><b>${served}/${total}</b></div>
       ${stillCook > 0 ? `<div class="m-item"><span class="cook-badge">${_('still_cooking',stillCook)}</span></div>` : ''}
     </div>
     <div class="items">${items}</div>
@@ -1551,15 +1551,15 @@ function buildKitchenCard(t) {
     const isCooking = r.ProcessStatus == 2;
     if (r.ProductSetType == 7) {
       return `<div class="set-divider" style="cursor:default">
-        <div class="set-label">📦 ${esc(r.ProductName)}</div>
+        <div class="set-label">${esc(r.ProductName)}</div>
         <div class="set-qty">×${parseFloat(r.ProductAmount)}</div>
       </div>`;
     }
     let tag = '';
     if      (parseInt(r.ProductSetType) < 0) tag = `<span class="tag sub">↳ ในเซต</span>`;
-    else if (r.ProductSetType == 15)          tag = `<span class="tag add">➕ Add-on</span>`;
+    else if (r.ProductSetType == 15)          tag = `<span class="tag add">Add-on</span>`;
     return `<div class="irow" style="cursor:default">
-      <div style="font-size:18px;flex-shrink:0">${isCooking ? '🍳' : '⏳'}</div>
+      <div style="width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:3px;background:${isCooking ? '#c2410c' : '#9ca3af'}"></div>
       <div class="i-info">
         <div class="i-name">${esc(r.ProductName)}</div>
         ${tag ? `<div class="i-tags">${tag}</div>` : ''}
@@ -1578,8 +1578,8 @@ function buildKitchenCard(t) {
       ${pill}
     </div>
     <div class="c-meta">
-      <div class="m-item">🕐 <b>${ts}</b></div>
-      <div class="m-item">🍽️ <b>${total}</b> ${_('items_lbl')}</div>
+      <div class="m-item"><b>${ts}</b></div>
+      <div class="m-item"><b>${total}</b> ${_('items_lbl')}</div>
     </div>
     <div class="items">${items}</div>
   </div>`;
@@ -1778,7 +1778,7 @@ function toast(msg, err = false) {
 /* ERROR BANNER */
 function showError(msg) {
   const el = document.getElementById('errBanner');
-  el.textContent = '⚠️ ' + msg;
+  el.textContent = msg;
   el.classList.add('show');
 }
 function hideError() {
