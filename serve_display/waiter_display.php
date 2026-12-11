@@ -129,9 +129,17 @@ body{
 .content{padding:8px 12px 16px;max-width:1920px;margin:0 auto;display:grid;gap:10px;
   grid-template-columns:1fr;
 }
-@media(min-width:640px){.content{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:1100px){.content{grid-template-columns:repeat(3,1fr)}}
-@media(min-width:1600px){.content{grid-template-columns:repeat(4,1fr)}}
+/* auto responsive (default, cols=0) */
+@media(min-width:640px){.content:not([data-cols]){grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1100px){.content:not([data-cols]){grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1600px){.content:not([data-cols]){grid-template-columns:repeat(4,1fr)}}
+/* fixed columns */
+.content[data-cols="1"]{grid-template-columns:1fr}
+.content[data-cols="2"]{grid-template-columns:repeat(2,1fr)}
+.content[data-cols="3"]{grid-template-columns:repeat(3,1fr)}
+.content[data-cols="4"]{grid-template-columns:repeat(4,1fr)}
+.content[data-cols="5"]{grid-template-columns:repeat(5,1fr)}
+.content[data-cols="6"]{grid-template-columns:repeat(6,1fr)}
 
 
 /* CARD */
@@ -337,6 +345,17 @@ body{
 }
 .err-banner.show{display:block}
 
+        /* ── Language Toggle ── */
+        .btn-lang{
+            display:inline-flex;align-items:center;
+            padding:5px 10px;border-radius:9px;border:none;cursor:pointer;
+            font-size:12px;font-weight:800;white-space:nowrap;
+            background:rgba(255,255,255,0.18);color:#fff;
+            backdrop-filter:blur(6px);letter-spacing:.05em;
+            transition:background .18s;flex-shrink:0;
+        }
+        .btn-lang:hover{background:rgba(255,255,255,0.30)}
+
         /* ── Fullscreen Button ── */
         .btn-fullscreen{
             display:inline-flex;align-items:center;gap:5px;
@@ -421,6 +440,13 @@ body{
 .s-info-grid{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12px}
 .s-info-key{color:var(--muted);font-weight:700}
 .s-info-val{color:var(--text);font-family:monospace;word-break:break-all}
+/* ── Column + Lang Buttons in settings ── */
+.s-cols-wrap{display:flex;gap:5px;flex-wrap:wrap}
+.s-cols-btn{padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:#fff;font-family:inherit;transition:all .15s;min-width:36px;text-align:center}
+.s-cols-btn.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.s-lang-wrap{display:flex;gap:5px}
+.s-lang-btn{padding:5px 14px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;border:1.5px solid var(--line);background:#fff;font-family:inherit;transition:all .15s;letter-spacing:.04em}
+.s-lang-btn.on{background:var(--primary);border-color:var(--primary);color:#fff}
 .settings-foot{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:8px;position:sticky;bottom:0;background:#fff}
 .s-btn{flex:1;padding:10px;border-radius:10px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;border:none;transition:opacity .15s}
 .s-btn:active{opacity:.8}
@@ -465,7 +491,7 @@ body{
   <div class="login-box">
     <div class="login-icon">🍽️</div>
     <div class="login-title">Serve Display</div>
-    <div class="login-sub">กรอกรหัสพนักงานเพื่อเข้าใช้งาน</div>
+    <div class="login-sub" id="loginSub">กรอกรหัสพนักงานเพื่อเข้าใช้งาน</div>
     <input class="login-input" id="loginInput" type="text" placeholder="รหัสพนักงาน" autocomplete="off" maxlength="20">
     <button class="login-btn" id="loginBtn" onclick="doLogin()">เข้าสู่ระบบ</button>
     <div class="login-err" id="loginErr"></div>
@@ -477,7 +503,7 @@ body{
   <div class="hdr-l" id="hdrLogo" title="กดสามครั้งเพื่อตั้งค่า">
     <div class="hdr-icon">🍽️</div>
     <div>
-      <div class="hdr-title">เสิร์ฟอาหาร</div>
+      <div class="hdr-title" id="hdrTitle">เสิร์ฟอาหาร</div>
       <div class="hdr-sub">Serve Display</div>
     </div>
   </div>
@@ -486,7 +512,7 @@ body{
     <div class="clock" id="clock">--:--</div>
     <div class="staff-info" id="staffInfo" style="display:none">
       <span class="staff-name" id="staffNameDisplay"></span>
-      <button class="btn-logout" onclick="doLogout()">ออก</button>
+      <button class="btn-logout" id="btnLogout" onclick="doLogout()">ออก</button>
     </div>
     <button class="scan-cam-btn" id="scanCamBtn" onclick="toggleCamera()" title="สแกนบาร์โค้ดด้วยกล้อง">📷 กล้อง</button>
     <button class="rfbtn" id="rfBtn" onclick="loadData()">
@@ -494,13 +520,14 @@ body{
         <path d="M21 12a9 9 0 0 1-9 9 9 9 0 0 1-6.36-2.64L3 21V15h6l-2.73 2.73A7 7 0 0 0 19 12z"/>
         <path d="M3 12a9 9 0 0 1 9-9 9 9 0 0 1 6.36 2.64L21 3v6h-6l2.73-2.73A7 7 0 0 0 5 12z"/>
       </svg>
-      รีเฟรช
+      <span id="rfBtnLbl">รีเฟรช</span>
     </button>
     <button type="button" class="btn-fullscreen" id="fsBtn" title="เต็มจอ">
       <svg class="fs-ico-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
       <svg class="fs-ico-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="display:none"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
-      เต็มจอ
+      <span id="fsBtnLbl">เต็มจอ</span>
     </button>
+    <button type="button" class="btn-lang" id="langBtn" onclick="toggleLang()" title="เปลี่ยนภาษา / Change Language">EN</button>
   </div>
 </div>
 
@@ -508,9 +535,9 @@ body{
 <!-- STICKY FILTER + SEARCH -->
 <div class="sticky-bar">
   <div class="fbar">
-    <button class="fbtn on" id="fb-wait"    onclick="setFilter('wait')">⏳ รอเสิร์ฟ <span class="cnt" id="fc-wait">-</span></button>
-    <button class="fbtn"    id="fb-done"    onclick="setFilter('done')">✅ เสิร์ฟแล้ว <span class="cnt" id="fc-done">-</span></button>
-    <button class="fbtn"    id="fb-kitchen" onclick="setFilter('kitchen')">🍳 อยู่ในครัว <span class="cnt" id="fc-kitchen">-</span></button>
+    <button class="fbtn on" id="fb-wait"    onclick="setFilter('wait')"><span id="fb-wait-lbl">⏳ รอเสิร์ฟ</span> <span class="cnt" id="fc-wait">-</span></button>
+    <button class="fbtn"    id="fb-done"    onclick="setFilter('done')"><span id="fb-done-lbl">✅ เสิร์ฟแล้ว</span> <span class="cnt" id="fc-done">-</span></button>
+    <button class="fbtn"    id="fb-kitchen" onclick="setFilter('kitchen')"><span id="fb-kitchen-lbl">🍳 อยู่ในครัว</span> <span class="cnt" id="fc-kitchen">-</span></button>
   </div>
   <div class="sbar">
     <div class="sbar-wrap">
@@ -534,7 +561,7 @@ body{
   <video class="scan-video" id="scanVideo" autoplay playsinline muted></video>
   <div class="scan-flash" id="scanFlash"></div>
   <div class="scan-ov-head">
-    <span class="scan-ov-title">📷 สแกนบาร์โค้ด</span>
+    <span class="scan-ov-title" id="scanOvTitle">📷 สแกนบาร์โค้ด</span>
     <button class="scan-ov-close" onclick="stopCamera()">✕</button>
   </div>
   <div class="scan-frame">
@@ -553,20 +580,20 @@ body{
   <div class="settings-box">
     <div class="settings-head">
       <div class="settings-head-ico">⚙️</div>
-      <div class="settings-head-title">ตั้งค่าโปรแกรม</div>
+      <div class="settings-head-title" id="settingsHeadTitle">ตั้งค่าโปรแกรม</div>
       <span class="settings-head-ver" id="sVerBadge">v1.1.0</span>
       <button class="settings-close" onclick="closeSettings()">✕</button>
     </div>
     <div class="settings-body">
 
       <div class="s-section">
-        <div class="s-section-title">ฐานข้อมูล</div>
+        <div class="s-section-title" id="s-sec-db">ฐานข้อมูล</div>
         <div class="s-row">
           <div class="s-label">Host / IP Address</div>
           <input class="s-input" id="s-db-host" type="text" placeholder="127.0.0.1" autocomplete="off">
         </div>
         <div class="s-row">
-          <div class="s-label">ชื่อฐานข้อมูล</div>
+          <div class="s-label" id="s-lbl-dbname">ชื่อฐานข้อมูล</div>
           <input class="s-input" id="s-db-name" type="text" placeholder="database_name" autocomplete="off">
         </div>
         <input type="hidden" id="s-db-port">
@@ -582,16 +609,16 @@ body{
             <input class="s-input" id="s-computer-id" type="number" placeholder="1" min="0">
           </div>
           <div class="s-row" style="flex:2">
-            <div class="s-label">ชื่อ Computer</div>
+            <div class="s-label" id="s-lbl-compname">ชื่อ Computer</div>
             <input class="s-input" id="s-computer-name" type="text" placeholder="Serve 1" autocomplete="off">
           </div>
         </div>
       </div>
 
       <div class="s-section">
-        <div class="s-section-title">การแสดงผล</div>
+        <div class="s-section-title" id="s-sec-display">การแสดงผล</div>
         <div class="s-row">
-          <div class="s-label">ความถี่รีเฟรช</div>
+          <div class="s-label" id="s-lbl-refresh">ความถี่รีเฟรช</div>
           <select class="s-select" id="s-refresh">
             <option value="10">10 วินาที</option>
             <option value="15">15 วินาที</option>
@@ -599,31 +626,50 @@ body{
             <option value="60">60 วินาที</option>
           </select>
         </div>
+        <div class="s-row">
+          <div class="s-label" id="s-lbl-cols">จำนวนคอลัมน์</div>
+          <div class="s-cols-wrap" id="s-cols-wrap">
+            <button class="s-cols-btn" data-cols="0" onclick="setGridCols(0)">Auto</button>
+            <button class="s-cols-btn" data-cols="1" onclick="setGridCols(1)">1</button>
+            <button class="s-cols-btn" data-cols="2" onclick="setGridCols(2)">2</button>
+            <button class="s-cols-btn" data-cols="3" onclick="setGridCols(3)">3</button>
+            <button class="s-cols-btn" data-cols="4" onclick="setGridCols(4)">4</button>
+            <button class="s-cols-btn" data-cols="5" onclick="setGridCols(5)">5</button>
+            <button class="s-cols-btn" data-cols="6" onclick="setGridCols(6)">6</button>
+          </div>
+        </div>
         <div class="s-toggle-row">
-          <span class="s-toggle-label">🔔 เสียงแจ้งเตือนเมื่อมีออเดอร์ใหม่</span>
+          <span class="s-toggle-label" id="s-lbl-sound">🔔 เสียงแจ้งเตือนเมื่อมีออเดอร์ใหม่</span>
           <label class="s-toggle">
             <input type="checkbox" id="s-sound">
             <span class="s-toggle-track"></span>
           </label>
         </div>
         <div class="s-toggle-row">
-          <span class="s-toggle-label">📷 ระบบสแกนบาร์โค้ด (กล้อง + เครื่องยิง)</span>
+          <span class="s-toggle-label" id="s-lbl-barcode">📷 ระบบสแกนบาร์โค้ด (กล้อง + เครื่องยิง)</span>
           <label class="s-toggle">
             <input type="checkbox" id="s-barcode">
             <span class="s-toggle-track"></span>
           </label>
         </div>
+        <div class="s-toggle-row">
+          <span class="s-toggle-label" id="s-lbl-lang-setting">ภาษา / Language</span>
+          <div class="s-lang-wrap">
+            <button class="s-lang-btn" id="s-lang-th" onclick="setLang('th')">TH</button>
+            <button class="s-lang-btn" id="s-lang-en" onclick="setLang('en')">EN</button>
+          </div>
+        </div>
       </div>
 
       <div class="s-section">
-        <div class="s-section-title">ข้อมูลโปรแกรม</div>
+        <div class="s-section-title" id="s-sec-info">ข้อมูลโปรแกรม</div>
         <div class="s-info-grid" id="sInfoGrid"></div>
       </div>
 
       <div class="s-msg" id="sMsg"></div>
     </div>
     <div class="settings-foot">
-      <button class="s-btn s-btn-cancel" onclick="closeSettings()">ยกเลิก</button>
+      <button class="s-btn s-btn-cancel" id="sCancelBtn" onclick="closeSettings()">ยกเลิก</button>
       <button class="s-btn s-btn-save" id="sSaveBtn" onclick="saveSettings()">💾 บันทึก</button>
     </div>
   </div>
@@ -647,6 +693,195 @@ body{
    StaffID ควร inject จาก session PHP จริง
    เช่น: const STAFF_ID = <?= $_SESSION['staff_id'] ?? 0 ?>;
 ============================================================ */
+/* ============================================================
+   I18N — ระบบภาษา ไทย / English
+============================================================ */
+let LANG = localStorage.getItem('waiter_lang') || 'th';
+const LANGS = {
+  th:{
+    hdr_title:'เสิร์ฟอาหาร',btn_logout:'ออก',
+    btn_camera:'📷 กล้อง',btn_camera_stop:'⏹ ปิดกล้อง',
+    btn_refresh:'รีเฟรช',btn_fullscreen:'เต็มจอ',btn_fullscreen_exit:'ออกจากเต็มจอ',
+    login_sub:'กรอกรหัสพนักงานเพื่อเข้าใช้งาน',login_placeholder:'รหัสพนักงาน',
+    login_btn:'เข้าสู่ระบบ',login_err_empty:'กรุณากรอกรหัสพนักงาน',
+    filter_wait:'⏳ รอเสิร์ฟ',filter_done:'✅ เสิร์ฟแล้ว',filter_kitchen:'🍳 อยู่ในครัว',
+    search_ph:'ค้นหาโต๊ะ...',loading:'กำลังโหลด...',
+    empty_kitchen:'ไม่มีรายการในครัว',empty_wait:'เสิร์ฟครบทุกโต๊ะแล้ว!',
+    empty_wait_sub:'ไม่มีรายการค้าง 👍',empty_done:'ยังไม่มีรายการที่เสิร์ฟแล้ว',
+    table_lbl:'โต๊ะ',items_lbl:'รายการ',progress_lbl:'ความคืบหน้า',
+    pill_all_done:'✅ เสิร์ฟครบ',pill_rdy:'🟢 รอเสิร์ฟ',
+    pill_cooking:(i,tt)=>`🍳 กำลังทำ ${i}/${tt}`,
+    pill_waiting:(w)=>`⏳ รอทำ ${w}`,
+    still_cooking:(n)=>`🍳 ยังทำอยู่ ${n}`,default_mode:'ทั่วไป',
+    btn_serve_all:(n)=>`เสิร์ฟครบ ${n}`,
+    btn_served_done:'✅ เสิร์ฟครบแล้ว',
+    btn_unserve_all:(n)=>`↩️ ยกเลิกเสิร์ฟ ${n}`,
+    confirm_unserve_title:'ยกเลิกการเสิร์ฟ?',
+    confirm_unserve_msg:'ต้องการยกเลิกรายการนี้ใช่ไหม',
+    confirm_unserve_lbl:'ยกเลิกเสิร์ฟ',
+    confirm_unserve_all_title:(n)=>`ยกเลิกเสิร์ฟ ${n}?`,
+    confirm_unserve_all_msg:'รายการที่เสิร์ฟแล้วทั้งหมดจะถูกยกเลิก',
+    btn_cancel_modal:'ยกเลิก',btn_confirm_modal:'ยืนยัน',
+    toast_login_req:'⚠️ กรุณาล็อกอินก่อน',
+    toast_served:'✅ ติ๊กเสิร์ฟแล้ว',toast_unserved:'↩️ ยกเลิกติ๊ก',
+    toast_serve_fail:'⚠️ บันทึกไม่สำเร็จ',
+    toast_serve_fail_reload:'⚠️ บันทึกไม่สำเร็จ กำลังโหลดใหม่',
+    toast_served_all:(n)=>`✅ เสิร์ฟครบ ${n} แล้ว!`,
+    toast_unserved_all:(n)=>`↩️ ยกเลิกเสิร์ฟ ${n} แล้ว`,
+    kitchen_tbl_pfx:'โต๊ะ',
+    scan_title:'📷 สแกนบาร์โค้ด',scan_hint:'จ่อกล้องไปที่บาร์โค้ด',
+    scan_cam_err:(m)=>`❌ เปิดกล้องไม่ได้: ${m}`,
+    scan_already:(id)=>`ℹ️ #${id} เสิร์ฟแล้ว`,scan_not_found:(id)=>`❌ ไม่พบ #${id}`,
+    settings_title:'ตั้งค่าโปรแกรม',
+    s_sec_db:'ฐานข้อมูล',s_sec_display:'การแสดงผล',s_sec_info:'ข้อมูลโปรแกรม',
+    s_lbl_dbname:'ชื่อฐานข้อมูล',s_lbl_compname:'ชื่อ Computer',
+    s_lbl_refresh:'ความถี่รีเฟรช',s_lbl_cols:'จำนวนคอลัมน์',
+    s_refresh_opts:['10 วินาที','15 วินาที','30 วินาที','60 วินาที'],
+    s_cols_auto:'Auto',
+    s_lbl_sound:'🔔 เสียงแจ้งเตือนเมื่อมีออเดอร์ใหม่',
+    s_lbl_barcode:'📷 ระบบสแกนบาร์โค้ด (กล้อง + เครื่องยิง)',
+    s_lbl_lang:'ภาษา / Language',
+    s_info_ver:'เวอร์ชั่น',s_info_compid:'Computer ID (active)',
+    s_info_compname:'ชื่อสถานี (active)',s_info_staff:'พนักงานที่ login',
+    s_btn_cancel:'ยกเลิก',s_btn_save:'💾 บันทึก',
+    s_save_ok:'✅ บันทึกสำเร็จ — การตั้งค่าจะมีผลเมื่อรีโหลดหน้า',
+    s_save_err:(m)=>`⚠️ บันทึกไม่สำเร็จ: ${m}`,
+    s_load_err:(m)=>`⚠️ โหลดการตั้งค่าไม่ได้: ${m}`,
+    err_load:(m)=>`โหลดข้อมูลไม่ได้: ${m}`,
+  },
+  en:{
+    hdr_title:'Serve Display',btn_logout:'Logout',
+    btn_camera:'📷 Camera',btn_camera_stop:'⏹ Stop',
+    btn_refresh:'Refresh',btn_fullscreen:'Fullscreen',btn_fullscreen_exit:'Exit Fullscreen',
+    login_sub:'Enter your staff code to continue',login_placeholder:'Staff Code',
+    login_btn:'Sign In',login_err_empty:'Please enter staff code',
+    filter_wait:'⏳ Pending',filter_done:'✅ Served',filter_kitchen:'🍳 In Kitchen',
+    search_ph:'Search table...',loading:'Loading...',
+    empty_kitchen:'No items in kitchen',empty_wait:'All tables served!',
+    empty_wait_sub:'No pending items 👍',empty_done:'No served items yet',
+    table_lbl:'Table',items_lbl:'items',progress_lbl:'Progress',
+    pill_all_done:'✅ All Served',pill_rdy:'🟢 Pending',
+    pill_cooking:(i,tt)=>`🍳 Cooking ${i}/${tt}`,
+    pill_waiting:(w)=>`⏳ Waiting ${w}`,
+    still_cooking:(n)=>`🍳 Cooking ${n}`,default_mode:'General',
+    btn_serve_all:(n)=>`Serve All ${n}`,
+    btn_served_done:'✅ All Served',
+    btn_unserve_all:(n)=>`↩️ Undo ${n}`,
+    confirm_unserve_title:'Undo Serve?',
+    confirm_unserve_msg:'Cancel this item?',
+    confirm_unserve_lbl:'Undo Serve',
+    confirm_unserve_all_title:(n)=>`Undo ${n}?`,
+    confirm_unserve_all_msg:'All served items will be cancelled',
+    btn_cancel_modal:'Cancel',btn_confirm_modal:'Confirm',
+    toast_login_req:'⚠️ Please sign in first',
+    toast_served:'✅ Marked as served',toast_unserved:'↩️ Undo mark',
+    toast_serve_fail:'⚠️ Failed to save',
+    toast_serve_fail_reload:'⚠️ Failed, reloading',
+    toast_served_all:(n)=>`✅ ${n} fully served!`,
+    toast_unserved_all:(n)=>`↩️ Undid serve for ${n}`,
+    kitchen_tbl_pfx:'Table',
+    scan_title:'📷 Scan Barcode',scan_hint:'Point camera at barcode',
+    scan_cam_err:(m)=>`❌ Camera error: ${m}`,
+    scan_already:(id)=>`ℹ️ #${id} already served`,scan_not_found:(id)=>`❌ Not found #${id}`,
+    settings_title:'Settings',
+    s_sec_db:'Database',s_sec_display:'Display',s_sec_info:'App Info',
+    s_lbl_dbname:'Database Name',s_lbl_compname:'Computer Name',
+    s_lbl_refresh:'Refresh Interval',s_lbl_cols:'Columns',
+    s_refresh_opts:['10 seconds','15 seconds','30 seconds','60 seconds'],
+    s_cols_auto:'Auto',
+    s_lbl_sound:'🔔 Sound alert on new order',
+    s_lbl_barcode:'📷 Barcode scanner (camera + gun)',
+    s_lbl_lang:'Language',
+    s_info_ver:'Version',s_info_compid:'Computer ID (active)',
+    s_info_compname:'Station Name (active)',s_info_staff:'Logged-in staff',
+    s_btn_cancel:'Cancel',s_btn_save:'💾 Save',
+    s_save_ok:'✅ Saved — changes take effect on reload',
+    s_save_err:(m)=>`⚠️ Failed to save: ${m}`,
+    s_load_err:(m)=>`⚠️ Could not load settings: ${m}`,
+    err_load:(m)=>`Could not load data: ${m}`,
+  },
+};
+function _(key,...args){
+  const v=(LANGS[LANG]||LANGS.th)[key]??LANGS.th[key];
+  if(v===undefined)return key;
+  return typeof v==='function'?v(...args):v;
+}
+function applyLang(){
+  const setTxt=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+  const setProp=(id,p,v)=>{const el=document.getElementById(id);if(el)el[p]=v;};
+  // header
+  setTxt('hdrTitle',_('hdr_title'));
+  setTxt('btnLogout',_('btn_logout'));
+  setTxt('rfBtnLbl',_('btn_refresh'));
+  setTxt('fsBtnLbl',_('btn_fullscreen'));
+  setTxt('langBtn', LANG==='th'?'EN':'TH');
+  if(!cameraStream){const cb=document.getElementById('scanCamBtn');if(cb)cb.textContent=_('btn_camera');}
+  // filter tabs
+  setTxt('fb-wait-lbl',_('filter_wait'));
+  setTxt('fb-done-lbl',_('filter_done'));
+  setTxt('fb-kitchen-lbl',_('filter_kitchen'));
+  // search
+  setProp('searchInp','placeholder',_('search_ph'));
+  // scan
+  setTxt('scanOvTitle',_('scan_title'));
+  setTxt('scanHintBar',_('scan_hint'));
+  // login
+  setTxt('loginSub',_('login_sub'));
+  setProp('loginInput','placeholder',_('login_placeholder'));
+  setTxt('loginBtn',_('login_btn'));
+  // settings
+  setTxt('settingsHeadTitle',_('settings_title'));
+  setTxt('s-sec-db',_('s_sec_db'));
+  setTxt('s-sec-display',_('s_sec_display'));
+  setTxt('s-sec-info',_('s_sec_info'));
+  setTxt('s-lbl-dbname',_('s_lbl_dbname'));
+  setTxt('s-lbl-compname',_('s_lbl_compname'));
+  setTxt('s-lbl-refresh',_('s_lbl_refresh'));
+  setTxt('s-lbl-cols',_('s_lbl_cols'));
+  setTxt('s-lbl-sound',_('s_lbl_sound'));
+  setTxt('s-lbl-barcode',_('s_lbl_barcode'));
+  setTxt('s-lbl-lang-setting',_('s_lbl_lang'));
+  setTxt('sCancelBtn',_('s_btn_cancel'));
+  setTxt('sSaveBtn',_('s_btn_save'));
+  // refresh select options
+  const sel=document.getElementById('s-refresh');
+  if(sel){const opts=_('s_refresh_opts');sel.querySelectorAll('option').forEach((o,i)=>{if(opts[i])o.textContent=opts[i];});}
+  // columns auto button
+  document.querySelectorAll('.s-cols-btn[data-cols="0"]').forEach(b=>b.textContent=_('s_cols_auto'));
+  // lang buttons active state
+  const thB=document.getElementById('s-lang-th');const enB=document.getElementById('s-lang-en');
+  if(thB){thB.classList.toggle('on',LANG==='th');}
+  if(enB){enB.classList.toggle('on',LANG==='en');}
+  // fsBtn title
+  const fsBtn=document.getElementById('fsBtn');
+  if(fsBtn)fsBtn.title=document.fullscreenElement?_('btn_fullscreen_exit'):_('btn_fullscreen');
+  // loading text if visible
+  const ls=document.querySelector('#main .loading span');if(ls)ls.textContent=_('loading');
+  document.documentElement.lang=LANG;
+}
+function toggleLang(){setLang(LANG==='th'?'en':'th');}
+function setLang(lang){LANG=lang;localStorage.setItem('waiter_lang',LANG);applyLang();render();}
+
+/* ============================================================
+   COLUMN SIZE
+============================================================ */
+let gridCols = parseInt(localStorage.getItem('waiter_cols')||'0',10);
+function applyGridCols(){
+  const el=document.getElementById('main');
+  if(!el)return;
+  if(gridCols>0){el.setAttribute('data-cols',String(gridCols));}
+  else{el.removeAttribute('data-cols');}
+  // update buttons
+  document.querySelectorAll('.s-cols-btn').forEach(b=>{
+    b.classList.toggle('on',parseInt(b.dataset.cols,10)===gridCols);
+  });
+}
+function setGridCols(n){
+  gridCols=n;
+  localStorage.setItem('waiter_cols',String(n));
+  applyGridCols();
+}
+
 const API = 'api_waiter.php';
 const BARCODE_MIN_LENGTH    = 1;  // ความยาวขั้นต่ำของรหัสที่รับได้
 const BARCODE_DIGITS_DISPLAY = 6;  // zero-pad ให้ครบกี่หลัก
@@ -713,7 +948,7 @@ async function loadData() {
     hideError();
 
   } catch (e) {
-    showError('โหลดข้อมูลไม่ได้: ' + e.message);
+    showError(_('err_load', e.message));
   } finally {
     btn.classList.remove('spin');
     render();
@@ -784,7 +1019,7 @@ function render() {
       kTables = kTables.filter(t => String(t.tableName).toLowerCase().includes(q) || String(t.tableId).includes(q));
     }
     if (!kTables.length) {
-      el.innerHTML = `<div class="empty"><div class="ico">🍳</div><h3>ไม่มีรายการในครัว</h3><p></p></div>`;
+      el.innerHTML = `<div class="empty"><div class="ico">🍳</div><h3>${_('empty_kitchen')}</h3><p></p></div>`;
       return;
     }
     el.innerHTML = kTables.map(t => buildKitchenCard(t)).join('');
@@ -801,8 +1036,8 @@ function render() {
 
   if (!shown.length) {
     const emptyMsg = filter === 'done'
-      ? { ico: '📋', h: 'ยังไม่มีรายการที่เสิร์ฟแล้ว', p: '' }
-      : { ico: '🎉', h: 'เสิร์ฟครบทุกโต๊ะแล้ว!', p: 'ไม่มีรายการค้าง 👍' };
+      ? { ico: '📋', h: _('empty_done'), p: '' }
+      : { ico: '🎉', h: _('empty_wait'), p: _('empty_wait_sub') };
     el.innerHTML = `<div class="empty"><div class="ico">${emptyMsg.ico}</div><h3>${emptyMsg.h}</h3><p>${emptyMsg.p}</p></div>`;
     return;
   }
@@ -820,7 +1055,7 @@ function render() {
   const parts = [];
   modeIds.forEach(smId => {
     if (multiMode) {
-      const name = saleModes[smId] || (smId === 0 ? 'ทั่วไป' : `Mode ${smId}`);
+      const name = saleModes[smId] || (smId === 0 ? _('default_mode') : `Mode ${smId}`);
       const icon = saleModeIcon(smId, name);
       parts.push(`<div class="mode-sep"><span class="mode-sep-icon">${icon}</span>${escHtml(name)}</div>`);
     }
@@ -840,17 +1075,17 @@ function buildCard(t, allowUnserve = false) {
   // ต้อง declare cardTitle/modeLabel ก่อนใช้ใน btn (แก้ ReferenceError temporal dead zone)
   const modeLabel = t.isDelivery
     ? (saleModes[t.saleModeId] || `Mode ${t.saleModeId}`)
-    : 'โต๊ะ';
+    : _('table_lbl');
   const cardTitle = t.isDelivery
     ? (t.queueName || t.tableName)
     : t.tableName;
 
   const cls  = allDone ? 'c-done' : served > 0 ? 'c-part' : 'c-rdy';
   const pill = allDone
-    ? `<span class="pill p-done">✅ เสิร์ฟครบ</span>`
+    ? `<span class="pill p-done">${_('pill_all_done')}</span>`
     : served > 0
       ? `<span class="pill p-part">⏳ ${served}/${total}</span>`
-      : `<span class="pill p-rdy">🟢 รอเสิร์ฟ</span>`;
+      : `<span class="pill p-rdy">${_('pill_rdy')}</span>`;
 
   const t0  = t.earliest ? new Date(t.earliest.replace(' ', 'T')) : null;
   const ts  = t0 ? `${pad(t0.getHours())}:${pad(t0.getMinutes())}` : '--:--';
@@ -917,12 +1152,12 @@ function buildCard(t, allowUnserve = false) {
   let btn;
   if (allDone) {
     btn = allowUnserve
-      ? `<button class="srv-btn unserve-btn" onclick="tapUnserveAll(${t.tableId},${txId},'${esc(cardTitle)}')">↩️ ยกเลิกเสิร์ฟ ${esc(cardTitle)}</button>`
-      : `<button class="srv-btn done-btn" disabled>✅ เสิร์ฟครบแล้ว</button>`;
+      ? `<button class="srv-btn unserve-btn" onclick="tapUnserveAll(${t.tableId},${txId},'${esc(cardTitle)}')">${_('btn_unserve_all',esc(cardTitle))}</button>`
+      : `<button class="srv-btn done-btn" disabled>${_('btn_served_done')}</button>`;
   } else {
     btn = `<button class="srv-btn" onclick="tapServeAll(${t.tableId},${txId})">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-        เสิร์ฟครบ ${esc(cardTitle)}
+        ${_('btn_serve_all',esc(cardTitle))}
       </button>`;
   }
 
@@ -940,14 +1175,14 @@ function buildCard(t, allowUnserve = false) {
     </div>
     <div class="c-meta">
       <div class="m-item">🕐 <b>${ts}</b></div>
-      <div class="m-item">🍽️ <b>${total}</b> รายการ</div>
+      <div class="m-item">🍽️ <b>${total}</b> ${_('items_lbl')}</div>
       <div class="m-item" style="color:var(--grn)">✅ <b>${served}/${total}</b></div>
-      ${stillCook > 0 ? `<div class="m-item"><span class="cook-badge">🍳 ยังทำอยู่ ${stillCook}</span></div>` : ''}
+      ${stillCook > 0 ? `<div class="m-item"><span class="cook-badge">${_('still_cooking',stillCook)}</span></div>` : ''}
     </div>
     <div class="items">${items}</div>
     <div class="prog-wrap">
       <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
-      <div class="prog-lbl"><span>ความคืบหน้า</span><span class="pc">${served}/${total}</span></div>
+      <div class="prog-lbl"><span>${_('progress_lbl')}</span><span class="pc">${served}/${total}</span></div>
     </div>
     ${btn}
   </div>`;
@@ -971,7 +1206,7 @@ async function postServeRow(action, row) {
 }
 
 async function tapItem(key) {
-  if (!STAFF_ID) { toast('⚠️ กรุณาล็อกอินก่อน', true); return; }
+  if (!STAFF_ID) { toast(_('toast_login_req'), true); return; }
   if (pending.has(key)) return;
 
   const r = rawRows.find(r => rowKey(r) === key);
@@ -1002,7 +1237,7 @@ async function tapItem(key) {
   });
   tables = groupByTable(rawRows);
   render();
-  toast(wasServed ? '↩️ ยกเลิกติ๊ก' : '✅ ติ๊กเสิร์ฟแล้ว');
+  toast(wasServed ? _('toast_unserved') : _('toast_served'));
 
   try {
     await Promise.all(targets.map(t => postServeRow(action, t)));
@@ -1026,14 +1261,14 @@ async function tapItem(key) {
     saved.forEach(({ t, status, name }) => { t.ServeStatus = status; t.ServingStaffName = name; });
     tables = groupByTable(rawRows);
     render();
-    toast('⚠️ บันทึกไม่สำเร็จ', true);
+    toast(_('toast_serve_fail'), true);
   } finally {
     targets.forEach(t => pending.delete(rowKey(t)));
   }
 }
 
 async function tapServeAll(tableId, txId = 0) {
-  if (!STAFF_ID) { toast('⚠️ กรุณาล็อกอินก่อน', true); return; }
+  if (!STAFF_ID) { toast(_('toast_login_req'), true); return; }
   const lockKey = `table_${tableId}_${txId}`;
   if (pending.has(lockKey)) return;
   pending.add(lockKey);
@@ -1044,7 +1279,7 @@ async function tapServeAll(tableId, txId = 0) {
   t.rows.forEach(r => r.ServeStatus = 1);
   tables = groupByTable(rawRows);
   render();
-  toast(`✅ เสิร์ฟครบ ${t.queueName || t.tableName} แล้ว!`);
+  toast(_('toast_served_all', t.queueName || t.tableName));
 
   try {
     const fd = new FormData();
@@ -1057,7 +1292,7 @@ async function tapServeAll(tableId, txId = 0) {
     if (!json.success) throw new Error(json.message);
   } catch (e) {
     await loadData();
-    toast('⚠️ บันทึกไม่สำเร็จ กำลังโหลดใหม่', true);
+    toast(_('toast_serve_fail_reload'), true);
   } finally {
     pending.delete(lockKey);
   }
@@ -1072,8 +1307,8 @@ function buildKitchenCard(t) {
   const ts  = t0 ? `${pad(t0.getHours())}:${pad(t0.getMinutes())}` : '--:--';
 
   const pill = inProcess > 0
-    ? `<span class="pill p-part">🍳 กำลังทำ ${inProcess}/${total}</span>`
-    : `<span class="pill" style="background:#fff7ed;color:#c2410c;border:1px solid #fed7aa">⏳ รอทำ ${waiting}</span>`;
+    ? `<span class="pill p-part">${_('pill_cooking',inProcess,total)}</span>`
+    : `<span class="pill" style="background:#fff7ed;color:#c2410c;border:1px solid #fed7aa">${_('pill_waiting',waiting)}</span>`;
 
   const items = sortItemsBySet(t.rows).map(r => {
     const isCooking = r.ProcessStatus == 2;
@@ -1101,13 +1336,13 @@ function buildKitchenCard(t) {
     <div class="c-hdr">
       <div class="tbl-badge">
         <div class="tbl-num">${esc(t.tableName)}</div>
-        <div class="tbl-name">โต๊ะ ${esc(t.tableName)}</div>
+        <div class="tbl-name">${_('kitchen_tbl_pfx')} ${esc(t.tableName)}</div>
       </div>
       ${pill}
     </div>
     <div class="c-meta">
       <div class="m-item">🕐 <b>${ts}</b></div>
-      <div class="m-item">🍽️ <b>${total}</b> รายการ</div>
+      <div class="m-item">🍽️ <b>${total}</b> ${_('items_lbl')}</div>
     </div>
     <div class="items">${items}</div>
   </div>`;
@@ -1176,15 +1411,15 @@ function jumpToCard(ck) {
 
 /* ── confirm before unserve ── */
 async function confirmUnserve(key) {
-  if (!STAFF_ID) { toast('⚠️ กรุณาล็อกอินก่อน', true); return; }
-  const ok = await showConfirm({ ico: '↩️', title: 'ยกเลิกการเสิร์ฟ?', msg: 'ต้องการยกเลิกรายการนี้ใช่ไหม', confirmLabel: 'ยกเลิกเสิร์ฟ' });
+  if (!STAFF_ID) { toast(_('toast_login_req'), true); return; }
+  const ok = await showConfirm({ ico: '↩️', title: _('confirm_unserve_title'), msg: _('confirm_unserve_msg'), confirmLabel: _('confirm_unserve_lbl') });
   if (!ok) return;
   await tapItem(key);
 }
 
 async function tapUnserveAll(tableId, txId, displayName) {
-  if (!STAFF_ID) { toast('⚠️ กรุณาล็อกอินก่อน', true); return; }
-  const ok = await showConfirm({ ico: '↩️', title: `ยกเลิกเสิร์ฟ ${displayName}?`, msg: 'รายการที่เสิร์ฟแล้วทั้งหมดจะถูกยกเลิก', confirmLabel: 'ยกเลิกเสิร์ฟ' });
+  if (!STAFF_ID) { toast(_('toast_login_req'), true); return; }
+  const ok = await showConfirm({ ico: '↩️', title: _('confirm_unserve_all_title', displayName), msg: _('confirm_unserve_all_msg'), confirmLabel: _('confirm_unserve_lbl') });
   if (!ok) return;
   const lockKey = `untable_${tableId}_${txId}`;
   if (pending.has(lockKey)) return;
@@ -1205,10 +1440,10 @@ async function tapUnserveAll(tableId, txId, displayName) {
     const res  = await fetch(API, { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
     const json = await res.json();
     if (!json.success) throw new Error(json.message);
-    toast(`↩️ ยกเลิกเสิร์ฟ ${displayName} แล้ว`);
+    toast(_('toast_unserved_all', displayName));
   } catch (e) {
     await loadData();
-    toast('⚠️ บันทึกไม่สำเร็จ', true);
+    toast(_('toast_serve_fail'), true);
   } finally {
     pending.delete(lockKey);
   }
@@ -1274,7 +1509,8 @@ function showConfirm({ ico = '❓', title = '', msg = '', confirmLabel = 'ยื
     document.getElementById('modalIco').textContent   = ico;
     document.getElementById('modalTitle').textContent = title;
     document.getElementById('modalMsg').textContent   = msg;
-    btnOk.textContent = confirmLabel;
+    btnOk.textContent     = confirmLabel;
+    btnCancel.textContent = _('btn_cancel_modal');
     backdrop.classList.add('show');
     const close = ok => {
       backdrop.classList.remove('show');
@@ -1357,7 +1593,7 @@ async function doLogin() {
   const code = document.getElementById('loginInput').value.trim();
   const err  = document.getElementById('loginErr');
   const btn  = document.getElementById('loginBtn');
-  if (!code) { err.textContent = 'กรุณากรอกรหัสพนักงาน'; return; }
+  if (!code) { err.textContent = _('login_err_empty'); return; }
 
   btn.disabled = true;
   err.textContent = '';
@@ -1459,7 +1695,7 @@ function serveBarcodeCode(raw) {
   lastScanPid  = pid;
   lastScanTime = now;
 
-  if (!STAFF_ID) { toast('⚠️ กรุณาล็อกอินก่อน', true); return; }
+  if (!STAFF_ID) { toast(_('toast_login_req'), true); return; }
 
   // หาแถวที่ยังไม่ได้เสิร์ฟ — priority: set header → standalone/sub-item
   let match = rawRows.find(r => parseInt(r.ProcessID) === pid && r.ServeStatus == 0 && r.ProductSetType == 7);
@@ -1469,13 +1705,14 @@ function serveBarcodeCode(raw) {
     tapItem(rowKey(match));
     if (cameraStream) {
       document.getElementById('scanHintBar').textContent = '✅ #' + String(pid).padStart(6, '0');
-      setTimeout(() => { document.getElementById('scanHintBar').textContent = 'จ่อกล้องไปที่บาร์โค้ด'; }, 1800);
+      setTimeout(() => { document.getElementById('scanHintBar').textContent = _('scan_hint'); }, 1800);
     }
     return;
   }
 
   const already = rawRows.find(r => parseInt(r.ProcessID) === pid);
-  toast(already ? 'ℹ️ #' + String(pid).padStart(BARCODE_DIGITS_DISPLAY,'0') + ' เสิร์ฟแล้ว' : '❌ ไม่พบ #' + String(pid).padStart(BARCODE_DIGITS_DISPLAY,'0'), !already);
+  const _idStr = String(pid).padStart(BARCODE_DIGITS_DISPLAY,'0');
+  toast(already ? _('scan_already',_idStr) : _('scan_not_found',_idStr), !already);
 }
 
 /* ── camera ── */
@@ -1492,11 +1729,11 @@ async function startCamera() {
     document.getElementById('scanOverlay').classList.remove('hidden');
     const btn = document.getElementById('scanCamBtn');
     btn.classList.add('active');
-    btn.textContent = '⏹ ปิดกล้อง';
+    btn.textContent = _('btn_camera_stop');
     await loadJsQR();
     cameraAnim = requestAnimationFrame(scanFrame); // Bug fix: เก็บ ID frame แรก
   } catch(e) {
-    toast('❌ เปิดกล้องไม่ได้: ' + e.message, true);
+    toast(_('scan_cam_err', e.message), true);
     cameraStream = null;
   }
 }
@@ -1508,7 +1745,7 @@ function stopCamera() {
   document.getElementById('scanOverlay').classList.add('hidden');
   const btn = document.getElementById('scanCamBtn');
   btn.classList.remove('active');
-  btn.textContent = '📷 กล้อง';
+  btn.textContent = _('btn_camera');
 }
 
 async function scanFrame() {
@@ -1605,14 +1842,15 @@ async function openSettings() {
 
     const grid = document.getElementById('sInfoGrid');
     grid.innerHTML = [
-      ['เวอร์ชั่น', json.version || '—'],
-      ['Computer ID (active)', json.current_computer_id || '—'],
-      ['ชื่อสถานี (active)', json.current_computer_name || '—'],
-      ['พนักงานที่ login', STAFF_NAME || '—'],
+      [_('s_info_ver'), json.version || '—'],
+      [_('s_info_compid'), json.current_computer_id || '—'],
+      [_('s_info_compname'), json.current_computer_name || '—'],
+      [_('s_info_staff'), STAFF_NAME || '—'],
     ].map(([k,v]) => `<span class="s-info-key">${esc(k)}</span><span class="s-info-val">${esc(String(v))}</span>`).join('');
+    applyGridCols();
 
   } catch(e) {
-    msg.textContent = '⚠️ โหลดการตั้งค่าไม่ได้: ' + e.message;
+    msg.textContent = _('s_load_err', e.message);
     msg.className = 's-msg err';
   }
 }
@@ -1655,10 +1893,10 @@ async function saveSettings() {
     const res  = await fetch(API, { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
     const json = await res.json();
     if (!json.success) throw new Error(json.message);
-    msg.textContent = '✅ บันทึกสำเร็จ — การตั้งค่าจะมีผลเมื่อรีโหลดหน้า';
+    msg.textContent = _('s_save_ok');
     msg.className = 's-msg ok';
   } catch(e) {
-    msg.textContent = '⚠️ บันทึกไม่สำเร็จ: ' + e.message;
+    msg.textContent = _('s_save_err', e.message);
     msg.className = 's-msg err';
   } finally {
     btn.disabled = false;
@@ -1672,6 +1910,8 @@ document.getElementById('settingsModal').addEventListener('click', e => {
 
 /* START */
 applyBarcodeEnabled();
+applyLang();
+applyGridCols();
 document.getElementById('loginInput').addEventListener('keydown', e => {
   if (e.key === 'Enter') doLogin();
 });
@@ -1686,7 +1926,10 @@ initAuth();
             var full = !!document.fullscreenElement;
             btn.querySelector(".fs-ico-enter").style.display = full ? "none" : "inline";
             btn.querySelector(".fs-ico-exit").style.display  = full ? "inline" : "none";
-            btn.title = full ? "ออกจากเต็มจอ" : "เต็มจอ";
+            var lbl = document.getElementById("fsBtnLbl");
+            var label = full ? _("btn_fullscreen_exit") : _("btn_fullscreen");
+            if(lbl) lbl.textContent = label;
+            btn.title = label;
         }
         btn.addEventListener("click", function(){
             if(!document.fullscreenElement){
