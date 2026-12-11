@@ -440,6 +440,10 @@ body{
 .s-info-grid{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12px}
 .s-info-key{color:var(--muted);font-weight:700}
 .s-info-val{color:var(--text);font-family:monospace;word-break:break-all}
+.s-filter-chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.s-filter-chip{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;background:var(--accent);color:#fff;white-space:nowrap}
+.s-filter-chip.all{background:var(--muted);color:var(--bg)}
+.s-filter-note{font-size:11px;color:var(--muted);margin-top:4px;font-style:italic}
 /* ── Column + Lang Buttons in settings ── */
 .s-cols-wrap{display:flex;gap:5px;flex-wrap:wrap}
 .s-cols-btn{padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:#fff;font-family:inherit;transition:all .15s;min-width:36px;text-align:center}
@@ -662,6 +666,19 @@ body{
       </div>
 
       <div class="s-section">
+        <div class="s-section-title" id="s-sec-filter">กรองสถานี</div>
+        <div class="s-row">
+          <div class="s-label" id="s-lbl-filter-zones">โซน</div>
+          <div class="s-filter-chips" id="s-filter-zone-chips">—</div>
+        </div>
+        <div class="s-row">
+          <div class="s-label" id="s-lbl-filter-salemodes">SaleMode</div>
+          <div class="s-filter-chips" id="s-filter-sm-chips">—</div>
+        </div>
+        <div class="s-filter-note">ตั้งค่าที่ POS → Manage Computer Checker</div>
+      </div>
+
+      <div class="s-section">
         <div class="s-section-title" id="s-sec-info">ข้อมูลโปรแกรม</div>
         <div class="s-info-grid" id="sInfoGrid"></div>
       </div>
@@ -733,7 +750,8 @@ const LANGS = {
     scan_cam_err:(m)=>`❌ เปิดกล้องไม่ได้: ${m}`,
     scan_already:(id)=>`ℹ️ #${id} เสิร์ฟแล้ว`,scan_not_found:(id)=>`❌ ไม่พบ #${id}`,
     settings_title:'ตั้งค่าโปรแกรม',
-    s_sec_db:'ฐานข้อมูล',s_sec_display:'การแสดงผล',s_sec_info:'ข้อมูลโปรแกรม',
+    s_sec_db:'ฐานข้อมูล',s_sec_display:'การแสดงผล',s_sec_filter:'กรองสถานี',s_sec_info:'ข้อมูลโปรแกรม',
+    s_filter_zones:'โซน',s_filter_salemodes:'SaleMode',s_filter_all:'ทั้งหมด',s_filter_none:'—',
     s_lbl_dbname:'ชื่อฐานข้อมูล',s_lbl_compname:'ชื่อ Computer',
     s_lbl_refresh:'ความถี่รีเฟรช',s_lbl_cols:'จำนวนคอลัมน์',
     s_refresh_opts:['10 วินาที','15 วินาที','30 วินาที','60 วินาที'],
@@ -784,7 +802,8 @@ const LANGS = {
     scan_cam_err:(m)=>`❌ Camera error: ${m}`,
     scan_already:(id)=>`ℹ️ #${id} already served`,scan_not_found:(id)=>`❌ Not found #${id}`,
     settings_title:'Settings',
-    s_sec_db:'Database',s_sec_display:'Display',s_sec_info:'App Info',
+    s_sec_db:'Database',s_sec_display:'Display',s_sec_filter:'Station Filter',s_sec_info:'App Info',
+    s_filter_zones:'Zone',s_filter_salemodes:'SaleMode',s_filter_all:'All',s_filter_none:'—',
     s_lbl_dbname:'Database Name',s_lbl_compname:'Computer Name',
     s_lbl_refresh:'Refresh Interval',s_lbl_cols:'Columns',
     s_refresh_opts:['10 seconds','15 seconds','30 seconds','60 seconds'],
@@ -833,6 +852,9 @@ function applyLang(){
   setTxt('settingsHeadTitle',_('settings_title'));
   setTxt('s-sec-db',_('s_sec_db'));
   setTxt('s-sec-display',_('s_sec_display'));
+  setTxt('s-sec-filter',_('s_sec_filter'));
+  setTxt('s-lbl-filter-zones',_('s_filter_zones'));
+  setTxt('s-lbl-filter-salemodes',_('s_filter_salemodes'));
   setTxt('s-sec-info',_('s_sec_info'));
   setTxt('s-lbl-dbname',_('s_lbl_dbname'));
   setTxt('s-lbl-compname',_('s_lbl_compname'));
@@ -898,8 +920,11 @@ let cookingRows    = []; // full rows for kitchen tab
 let filter         = 'wait';
 let search         = '';
 let timer          = null;
-let allowedPrinters = new Set(); // PrinterID ที่ station นี้ดูแล; ว่าง = ไม่กรอง
-let saleModes = {}; // {SaleModeID: SaleModeName}
+let allowedPrinters    = new Set(); // PrinterID ที่ station นี้ดูแล; ว่าง = ไม่กรอง
+let saleModes          = {}; // {SaleModeID: SaleModeName}
+let zoneNames          = {}; // {ZoneID: ZoneName}
+let stationZoneIds     = []; // ZoneID ที่ station นี้กรอง; ว่าง = ทุกโซน
+let stationSaleModeIds = []; // SaleModeID ที่ station นี้กรอง; ว่าง = ทุก SaleMode
 const pending = new Set(); // rowKey ที่กำลัง POST อยู่
 
 /* ============================================================
@@ -930,8 +955,11 @@ async function loadData() {
 
     if (!json.success) throw new Error(json.message || 'API error');
 
-    allowedPrinters = new Set((json.allowed_printer_ids || []).map(Number));
-    saleModes    = json.sale_modes   || {};
+    allowedPrinters    = new Set((json.allowed_printer_ids || []).map(Number));
+    saleModes          = json.sale_modes   || {};
+    zoneNames          = json.zone_names   || {};
+    stationZoneIds     = (json.allowed_zone_ids     || []).map(Number);
+    stationSaleModeIds = (json.allowed_sale_mode_ids || []).map(Number);
     rawRows      = json.rows;
     applyNonKds(rawRows);
     cooking      = json.cooking      || {};
@@ -1848,6 +1876,30 @@ async function openSettings() {
       [_('s_info_staff'), STAFF_NAME || '—'],
     ].map(([k,v]) => `<span class="s-info-key">${esc(k)}</span><span class="s-info-val">${esc(String(v))}</span>`).join('');
     applyGridCols();
+
+    // แสดง zone / salemode filter ที่ active อยู่
+    const zChips = document.getElementById('s-filter-zone-chips');
+    const smChips = document.getElementById('s-filter-sm-chips');
+    if (zChips) {
+      if (stationZoneIds.length === 0) {
+        zChips.innerHTML = `<span class="s-filter-chip all">${_('s_filter_all')}</span>`;
+      } else {
+        zChips.innerHTML = stationZoneIds.map(id => {
+          const name = zoneNames[id] || `Zone ${id}`;
+          return `<span class="s-filter-chip">${esc(String(name))}</span>`;
+        }).join('');
+      }
+    }
+    if (smChips) {
+      if (stationSaleModeIds.length === 0) {
+        smChips.innerHTML = `<span class="s-filter-chip all">${_('s_filter_all')}</span>`;
+      } else {
+        smChips.innerHTML = stationSaleModeIds.map(id => {
+          const name = saleModes[id] || `Mode ${id}`;
+          return `<span class="s-filter-chip">${esc(String(name))}</span>`;
+        }).join('');
+      }
+    }
 
   } catch(e) {
     msg.textContent = _('s_load_err', e.message);

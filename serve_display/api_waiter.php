@@ -256,8 +256,26 @@ try {
             }
         } catch (Exception $e) {}
 
+        // ดึงชื่อ Zone (จาก section หรือ tablezone; fallback เป็น array ว่าง)
+        $zoneNames = [];
+        $zoneTables = ['section' => ['SectionID', 'SectionName'],
+                       'tablezone' => ['ZoneID', 'ZoneName'],
+                       'zone' => ['ZoneID', 'ZoneName']];
+        foreach ($zoneTables as $tbl => [$idCol, $nameCol]) {
+            if (!tableExists($conn, $tbl)) continue;
+            try {
+                $zr = $conn->query("SELECT `{$idCol}`, `{$nameCol}` FROM `{$tbl}` WHERE Deleted = 0");
+                if ($zr) {
+                    while ($z = $zr->fetch_assoc()) {
+                        $zoneNames[(int)$z[$idCol]] = $z[$nameCol];
+                    }
+                    break;
+                }
+            } catch (Exception $e) {}
+        }
+
         $conn->close();
-        jsonResponse(['success' => true, 'rows' => $rows, 'cooking' => $cooking, 'cooking_rows' => $cookingRows, 'allowed_printer_ids' => $allowedPrinterIds, 'allowed_sale_mode_ids' => $allowedSaleModeIds, 'allowed_zone_ids' => $allowedZoneIds, 'sale_modes' => $saleModes]);
+        jsonResponse(['success' => true, 'rows' => $rows, 'cooking' => $cooking, 'cooking_rows' => $cookingRows, 'allowed_printer_ids' => $allowedPrinterIds, 'allowed_sale_mode_ids' => $allowedSaleModeIds, 'allowed_zone_ids' => $allowedZoneIds, 'sale_modes' => $saleModes, 'zone_names' => $zoneNames]);
 
     } elseif ($action === 'serve_item') {
         $plid  = (int)($_POST['ProductLevelID'] ?? 0);

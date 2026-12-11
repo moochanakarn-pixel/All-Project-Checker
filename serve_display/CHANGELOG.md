@@ -1,5 +1,16 @@
 # Serve Display — Changelog
 
+## v1.3.4 (2026-12-11)
+
+### ✨ ฟีเจอร์ใหม่
+- **แสดง Zone / SaleMode filter ในหน้าตั้งค่า** — section "กรองสถานี" แสดง chip อ่านอย่างเดียวว่าสถานีนี้กรองโซนและ SaleMode อะไรไว้บ้าง; ถ้าไม่มีการกรองแสดง "ทั้งหมด"; ตั้งค่าที่ POS → Manage Computer Checker
+
+### 🐛 Bug Fixes
+- **[api] SaleModeID column ไม่มีใน DB บางระบบ** — เพิ่ม `columnExists()` ตรวจก่อนใช้ column ใน SELECT / WHERE; ถ้าไม่มีคอลัมน์จะข้าม filter และ fallback เป็น `0 AS SaleModeID`
+- **[api] cookSql ใช้ alias `o.` ผิด** — แก้เป็น `c.SaleModeID` ให้ตรงกับ alias ของ cookSql
+
+---
+
 ## v1.3.3 (2026-12-11)
 
 ### ✨ ฟีเจอร์ใหม่
