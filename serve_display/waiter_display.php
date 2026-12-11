@@ -704,6 +704,16 @@ body[data-font="L"] .m-item{font-size:14px}
           </div>
         </div>
         <div class="s-row">
+          <div class="s-label" id="s-lbl-autohide">🕐 ซ่อน card หลังเสิร์ฟครบ</div>
+          <select class="s-select" id="s-autohide" onchange="setAutoHide(this.value)">
+            <option value="0">ปิด</option>
+            <option value="5">5 วินาที</option>
+            <option value="10">10 วินาที</option>
+            <option value="30">30 วินาที</option>
+            <option value="60">60 วินาที</option>
+          </select>
+        </div>
+        <div class="s-row">
           <div class="s-label" id="s-lbl-thresh">⏱ แจ้งเตือนเวลารอ</div>
           <div class="s-thresh-wrap">
             <div class="s-thresh-grp">
@@ -834,6 +844,8 @@ const LANGS = {
     s_cols_auto:'Auto',
     s_lbl_font:'ขนาดตัวอักษร',
     s_lbl_sort:'เรียงลำดับ',s_sort_time:'⏱ เวลา',s_sort_table:'🔢 โต๊ะ',s_sort_zone:'📍 โซน',
+    s_lbl_autohide:'🕐 ซ่อน card หลังเสิร์ฟครบ',
+    s_autohide_opts:[['ปิด',0],['5 วินาที',5],['10 วินาที',10],['30 วินาที',30],['60 วินาที',60]],
     s_lbl_sound:'🔔 เสียงแจ้งเตือนเมื่อมีออเดอร์ใหม่',
     s_lbl_barcode:'📷 ระบบสแกนบาร์โค้ด (กล้อง + เครื่องยิง)',
     s_lbl_lang:'ภาษา / Language',
@@ -890,6 +902,8 @@ const LANGS = {
     s_cols_auto:'Auto',
     s_lbl_font:'Font Size',
     s_lbl_sort:'Sort by',s_sort_time:'⏱ Time',s_sort_table:'🔢 Table',s_sort_zone:'📍 Zone',
+    s_lbl_autohide:'🕐 Auto-hide after served',
+    s_autohide_opts:[['Off',0],['5 seconds',5],['10 seconds',10],['30 seconds',30],['60 seconds',60]],
     s_lbl_sound:'🔔 Sound alert on new order',
     s_lbl_barcode:'📷 Barcode scanner (camera + gun)',
     s_lbl_lang:'Language',
@@ -947,6 +961,8 @@ function applyLang(){
   setTxt('s-lbl-font',_('s_lbl_font'));
   setTxt('s-lbl-sort',_('s_lbl_sort'));
   document.querySelectorAll('.s-sort-btn').forEach(b=>{b.textContent=_('s_sort_'+b.dataset.sort);});
+  setTxt('s-lbl-autohide',_('s_lbl_autohide'));
+  {const ahSel=document.getElementById('s-autohide');if(ahSel){const opts=_('s_autohide_opts');ahSel.querySelectorAll('option').forEach((o,i)=>{if(opts[i])o.textContent=opts[i][0];});}}
   setTxt('s-lbl-sound',_('s_lbl_sound'));
   setTxt('s-lbl-barcode',_('s_lbl_barcode'));
   setTxt('s-lbl-lang-setting',_('s_lbl_lang'));
@@ -1027,6 +1043,24 @@ function setSortOrder(s){
   localStorage.setItem('waiter_sort',s);
   applySortOrder();
   render();
+}
+
+/* ============================================================
+   AUTO-HIDE
+============================================================ */
+let autoHideSec = parseInt(localStorage.getItem('waiter_autohide') || '0', 10);
+const hideTimers = new Map();
+const pendingHide = new Set();
+const prevTableAllDone = new Map();
+function setAutoHide(v) {
+  autoHideSec = parseInt(v, 10) || 0;
+  localStorage.setItem('waiter_autohide', String(autoHideSec));
+  if (!autoHideSec) {
+    hideTimers.forEach(tid => clearTimeout(tid));
+    hideTimers.clear();
+    pendingHide.clear();
+    render();
+  }
 }
 
 const API ='api_waiter.php';
@@ -1127,6 +1161,7 @@ function groupByTable(rows) {
       queueName:  r.QueueName || '',
       saleModeId: smId,
       zoneId:     parseInt(r.ZoneID, 10) || 0,
+      key:        k,
       isDelivery: isDelivery,
       earliest:   r.FinishDateTime || r.SubmitOrderDateTime || '',
       rows: []
@@ -1182,9 +1217,27 @@ function render() {
     return;
   }
 
+  // Auto-hide: track transitions, schedule removal from wait tab
+  if (autoHideSec > 0) {
+    tables.forEach(t => {
+      const allDone = t.rows.every(r => r.ServeStatus == 1);
+      const wasAllDone = prevTableAllDone.get(t.key);
+      if (allDone && wasAllDone === false && !hideTimers.has(t.key) && filter === 'wait') {
+        pendingHide.add(t.key);
+        const tid = setTimeout(() => { pendingHide.delete(t.key); hideTimers.delete(t.key); render(); }, autoHideSec * 1000);
+        hideTimers.set(t.key, tid);
+      } else if (!allDone) {
+        if (hideTimers.has(t.key)) { clearTimeout(hideTimers.get(t.key)); hideTimers.delete(t.key); }
+        pendingHide.delete(t.key);
+      }
+      prevTableAllDone.set(t.key, allDone);
+    });
+  }
+
   // wait / done tabs
-  let shown = tables.filter(t => t.rows.some(r => r.ServeStatus == 0));
-  if (filter === 'done') shown = tables.filter(t => t.rows.some(r => r.ServeStatus == 1));
+  let shown = filter === 'done'
+    ? tables.filter(t => t.rows.some(r => r.ServeStatus == 1))
+    : tables.filter(t => t.rows.some(r => r.ServeStatus == 0) || pendingHide.has(t.key));
   if (search) {
     const q = search.toLowerCase();
     shown = shown.filter(t => String(t.tableName).toLowerCase().includes(q) || String(t.tableId).includes(q));
@@ -2024,6 +2077,8 @@ async function openSettings() {
     document.getElementById('s-barcode').checked = barcodeEnabled;
     document.getElementById('s-thresh-y').value  = thresholdYellow;
     document.getElementById('s-thresh-r').value  = thresholdRed;
+    const ahSel = document.getElementById('s-autohide');
+    if (ahSel) ahSel.value = String(autoHideSec);
     document.getElementById('sVerBadge').textContent = json.version || 'v1.1.0';
 
     const grid = document.getElementById('sInfoGrid');
