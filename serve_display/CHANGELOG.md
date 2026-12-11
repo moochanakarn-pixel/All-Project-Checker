@@ -1,5 +1,14 @@
 # Serve Display — Changelog
 
+## v1.3.9 (2026-12-11)
+
+### 🐛 Bug Fixes
+- **[CSS] `.s-filter-chip` invisible** — `var(--accent)` ไม่มีการนิยามใน `:root`; แก้เป็น `var(--primary)` (สีน้ำเงิน); chip "ทั้งหมด" แก้ text color จาก `var(--bg)` → `#fff` เพื่อ contrast ที่ดีขึ้น; ผลกระทบ: chip โซน/SaleMode ในหน้าตั้งค่าแสดง invisible (text ขาวบน background ใส)
+- **[Auto-hide] ไม่ทำงานถ้าเสิร์ฟครบขณะอยู่ tab อื่น** — เงื่อนไข `filter === 'wait'` ก่อน schedule timer ทำให้ `prevTableAllDone` ถูก set เป็น `true` โดยไม่ schedule → กลับมา wait tab ก็ไม่เห็น transition false→true; แก้โดยลบเงื่อนไข `filter === 'wait'` ออก (timer schedule ทุก tab, `pendingHide` ยังควบคุม visibility เฉพาะ wait tab)
+- **[onclick injection] tapUnserveAll ชื่อโต๊ะที่มี quote** — `'${esc(cardTitle)}'` ใน onclick attribute: ถ้าชื่อโต๊ะมี single quote จะ break JS syntax; แก้ด้วย `data-name` attribute และ `this.dataset.name` แทนการ inline ชื่อ
+
+---
+
 ## v1.3.8 (2026-12-11)
 
 ### ✨ ฟีเจอร์ใหม่

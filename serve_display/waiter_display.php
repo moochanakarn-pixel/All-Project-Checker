@@ -456,8 +456,8 @@ body{
 .s-info-key{color:var(--muted);font-weight:700}
 .s-info-val{color:var(--text);font-family:monospace;word-break:break-all}
 .s-filter-chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-.s-filter-chip{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;background:var(--accent);color:#fff;white-space:nowrap}
-.s-filter-chip.all{background:var(--muted);color:var(--bg)}
+.s-filter-chip{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;background:var(--primary);color:#fff;white-space:nowrap}
+.s-filter-chip.all{background:var(--muted);color:#fff}
 .s-filter-note{font-size:11px;color:var(--muted);margin-top:4px;font-style:italic}
 /* ── Column + Lang Buttons in settings ── */
 .s-cols-wrap{display:flex;gap:5px;flex-wrap:wrap}
@@ -1222,7 +1222,7 @@ function render() {
     tables.forEach(t => {
       const allDone = t.rows.every(r => r.ServeStatus == 1);
       const wasAllDone = prevTableAllDone.get(t.key);
-      if (allDone && wasAllDone === false && !hideTimers.has(t.key) && filter === 'wait') {
+      if (allDone && wasAllDone === false && !hideTimers.has(t.key)) {
         pendingHide.add(t.key);
         const tid = setTimeout(() => { pendingHide.delete(t.key); hideTimers.delete(t.key); render(); }, autoHideSec * 1000);
         hideTimers.set(t.key, tid);
@@ -1388,7 +1388,7 @@ function buildCard(t, allowUnserve = false) {
   let btn;
   if (allDone) {
     btn = allowUnserve
-      ? `<button class="srv-btn unserve-btn" onclick="tapUnserveAll(${t.tableId},${txId},'${esc(cardTitle)}')">${_('btn_unserve_all',esc(cardTitle))}</button>`
+      ? `<button class="srv-btn unserve-btn" data-name="${esc(cardTitle)}" onclick="tapUnserveAll(${t.tableId},${txId},this.dataset.name)">${_('btn_unserve_all',esc(cardTitle))}</button>`
       : `<button class="srv-btn done-btn" disabled>${_('btn_served_done')}</button>`;
   } else {
     btn = `<button class="srv-btn" onclick="tapServeAll(${t.tableId},${txId})">
