@@ -466,6 +466,34 @@ body{
 .s-lang-wrap{display:flex;gap:5px}
 .s-lang-btn{padding:5px 14px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;border:1.5px solid var(--line);background:#fff;font-family:inherit;transition:all .15s;letter-spacing:.04em}
 .s-lang-btn.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.s-font-wrap{display:flex;gap:5px}
+.s-font-btn{padding:6px 14px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;border:1.5px solid var(--line);background:#fff;font-family:inherit;transition:all .15s;min-width:36px;text-align:center}
+.s-font-btn.on{background:var(--primary);border-color:var(--primary);color:#fff}
+/* font-size overrides */
+body[data-font="M"] .tbl-num{font-size:17px}
+body[data-font="M"] .tbl-name{font-size:19px}
+body[data-font="M"] .i-name{font-size:17px}
+body[data-font="M"] .i-qty{font-size:16px}
+body[data-font="M"] .i-time{font-size:13px}
+body[data-font="M"] .i-staff{font-size:13px}
+body[data-font="M"] .i-comment{font-size:13px}
+body[data-font="M"] .pill{font-size:12px;padding:5px 12px}
+body[data-font="M"] .queue-badge{font-size:13px}
+body[data-font="M"] .elapsed-badge{font-size:13px}
+body[data-font="M"] .set-label{font-size:14px}
+body[data-font="M"] .m-item{font-size:12px}
+body[data-font="L"] .tbl-num{font-size:22px}
+body[data-font="L"] .tbl-name{font-size:24px}
+body[data-font="L"] .i-name{font-size:21px}
+body[data-font="L"] .i-qty{font-size:19px}
+body[data-font="L"] .i-time{font-size:16px}
+body[data-font="L"] .i-staff{font-size:16px}
+body[data-font="L"] .i-comment{font-size:16px}
+body[data-font="L"] .pill{font-size:14px;padding:6px 14px}
+body[data-font="L"] .queue-badge{font-size:16px}
+body[data-font="L"] .elapsed-badge{font-size:15px}
+body[data-font="L"] .set-label{font-size:17px}
+body[data-font="L"] .m-item{font-size:14px}
 .settings-foot{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:8px;position:sticky;bottom:0;background:#fff}
 .s-btn{flex:1;padding:10px;border-radius:10px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;border:none;transition:opacity .15s}
 .s-btn:active{opacity:.8}
@@ -658,6 +686,14 @@ body{
           </div>
         </div>
         <div class="s-row">
+          <div class="s-label" id="s-lbl-font">ขนาดตัวอักษร</div>
+          <div class="s-font-wrap">
+            <button class="s-font-btn" data-font="S" onclick="setFontSize('S')">S</button>
+            <button class="s-font-btn" data-font="M" onclick="setFontSize('M')">M</button>
+            <button class="s-font-btn" data-font="L" onclick="setFontSize('L')">L</button>
+          </div>
+        </div>
+        <div class="s-row">
           <div class="s-label" id="s-lbl-thresh">⏱ แจ้งเตือนเวลารอ</div>
           <div class="s-thresh-wrap">
             <div class="s-thresh-grp">
@@ -786,6 +822,7 @@ const LANGS = {
     s_lbl_refresh:'ความถี่รีเฟรช',s_lbl_cols:'จำนวนคอลัมน์',
     s_refresh_opts:['10 วินาที','15 วินาที','30 วินาที','60 วินาที'],
     s_cols_auto:'Auto',
+    s_lbl_font:'ขนาดตัวอักษร',
     s_lbl_sound:'🔔 เสียงแจ้งเตือนเมื่อมีออเดอร์ใหม่',
     s_lbl_barcode:'📷 ระบบสแกนบาร์โค้ด (กล้อง + เครื่องยิง)',
     s_lbl_lang:'ภาษา / Language',
@@ -840,6 +877,7 @@ const LANGS = {
     s_lbl_refresh:'Refresh Interval',s_lbl_cols:'Columns',
     s_refresh_opts:['10 seconds','15 seconds','30 seconds','60 seconds'],
     s_cols_auto:'Auto',
+    s_lbl_font:'Font Size',
     s_lbl_sound:'🔔 Sound alert on new order',
     s_lbl_barcode:'📷 Barcode scanner (camera + gun)',
     s_lbl_lang:'Language',
@@ -894,6 +932,7 @@ function applyLang(){
   setTxt('s-lbl-compname',_('s_lbl_compname'));
   setTxt('s-lbl-refresh',_('s_lbl_refresh'));
   setTxt('s-lbl-cols',_('s_lbl_cols'));
+  setTxt('s-lbl-font',_('s_lbl_font'));
   setTxt('s-lbl-sound',_('s_lbl_sound'));
   setTxt('s-lbl-barcode',_('s_lbl_barcode'));
   setTxt('s-lbl-lang-setting',_('s_lbl_lang'));
@@ -941,7 +980,23 @@ function setGridCols(n){
   applyGridCols();
 }
 
-const API = 'api_waiter.php';
+/* ============================================================
+   FONT SIZE
+============================================================ */
+let fontSizeKey = localStorage.getItem('waiter_font') || 'S';
+function applyFontSize(){
+  document.body.setAttribute('data-font', fontSizeKey);
+  document.querySelectorAll('.s-font-btn').forEach(b=>{
+    b.classList.toggle('on', b.dataset.font === fontSizeKey);
+  });
+}
+function setFontSize(s){
+  fontSizeKey=s;
+  localStorage.setItem('waiter_font',s);
+  applyFontSize();
+}
+
+const API ='api_waiter.php';
 const BARCODE_MIN_LENGTH    = 1;  // ความยาวขั้นต่ำของรหัสที่รับได้
 const BARCODE_DIGITS_DISPLAY = 6;  // zero-pad ให้ครบกี่หลัก
 let refreshSec      = parseInt(localStorage.getItem('waiter_refresh_sec') || '30', 10);
@@ -2023,6 +2078,7 @@ document.getElementById('settingsModal').addEventListener('click', e => {
 applyBarcodeEnabled();
 applyLang();
 applyGridCols();
+applyFontSize();
 document.getElementById('loginInput').addEventListener('keydown', e => {
   if (e.key === 'Enter') doLogin();
 });
