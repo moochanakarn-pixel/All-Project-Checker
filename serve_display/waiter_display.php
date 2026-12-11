@@ -666,7 +666,7 @@ body{
       </div>
 
       <div class="s-section">
-        <div class="s-section-title" id="s-sec-filter">กรองสถานี</div>
+        <div class="s-section-title" id="s-sec-filter">โซนโต๊ะ</div>
         <div class="s-row">
           <div class="s-label" id="s-lbl-filter-zones">โซน</div>
           <div class="s-filter-chips" id="s-filter-zone-chips">—</div>
@@ -750,7 +750,7 @@ const LANGS = {
     scan_cam_err:(m)=>`❌ เปิดกล้องไม่ได้: ${m}`,
     scan_already:(id)=>`ℹ️ #${id} เสิร์ฟแล้ว`,scan_not_found:(id)=>`❌ ไม่พบ #${id}`,
     settings_title:'ตั้งค่าโปรแกรม',
-    s_sec_db:'ฐานข้อมูล',s_sec_display:'การแสดงผล',s_sec_filter:'กรองสถานี',s_sec_info:'ข้อมูลโปรแกรม',
+    s_sec_db:'ฐานข้อมูล',s_sec_display:'การแสดงผล',s_sec_filter:'โซนโต๊ะ',s_sec_info:'ข้อมูลโปรแกรม',
     s_filter_zones:'โซน',s_filter_salemodes:'SaleMode',s_filter_all:'ทั้งหมด',s_filter_none:'—',
     s_lbl_dbname:'ชื่อฐานข้อมูล',s_lbl_compname:'ชื่อ Computer',
     s_lbl_refresh:'ความถี่รีเฟรช',s_lbl_cols:'จำนวนคอลัมน์',
@@ -802,7 +802,7 @@ const LANGS = {
     scan_cam_err:(m)=>`❌ Camera error: ${m}`,
     scan_already:(id)=>`ℹ️ #${id} already served`,scan_not_found:(id)=>`❌ Not found #${id}`,
     settings_title:'Settings',
-    s_sec_db:'Database',s_sec_display:'Display',s_sec_filter:'Station Filter',s_sec_info:'App Info',
+    s_sec_db:'Database',s_sec_display:'Display',s_sec_filter:'Table Zone',s_sec_info:'App Info',
     s_filter_zones:'Zone',s_filter_salemodes:'SaleMode',s_filter_all:'All',s_filter_none:'—',
     s_lbl_dbname:'Database Name',s_lbl_compname:'Computer Name',
     s_lbl_refresh:'Refresh Interval',s_lbl_cols:'Columns',
