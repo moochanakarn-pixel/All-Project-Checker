@@ -151,6 +151,21 @@ body{
 .card.c-rdy{border-color:#bfeacc;box-shadow:0 0 0 2px rgba(18,161,80,.12),var(--shadow)}
 .card.c-part{border-color:#fcd34d;box-shadow:0 0 0 2px rgba(217,119,6,.10),var(--shadow)}
 .card.c-done{border-color:var(--line);opacity:.55}
+.card.c-warn{border-color:#f59e0b !important;box-shadow:0 0 0 2px rgba(245,158,11,.20),var(--shadow) !important}
+.card.c-warn .c-hdr{background:linear-gradient(180deg,#fffbeb,#fef9ee)}
+.card.c-alert{border-color:#ef4444 !important;box-shadow:0 0 0 2px rgba(239,68,68,.22),var(--shadow) !important}
+.card.c-alert .c-hdr{background:linear-gradient(180deg,#fff1f2,#fee8e8)}
+/* elapsed time badge */
+.elapsed-badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.07);color:var(--muted);white-space:nowrap;flex-shrink:0}
+.card.c-warn .elapsed-badge{background:rgba(245,158,11,.15);color:#b45309}
+.card.c-alert .elapsed-badge{background:rgba(239,68,68,.15);color:#dc2626}
+/* settings threshold row */
+.s-thresh-wrap{display:flex;gap:8px;flex-wrap:wrap}
+.s-thresh-grp{display:flex;align-items:center;gap:5px}
+.s-thresh-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.s-thresh-dot.y{background:#f59e0b}
+.s-thresh-dot.r{background:#ef4444}
+.s-thresh-inp{width:62px !important;text-align:center;padding:5px 6px !important}
 
 .c-hdr{
     display:flex;align-items:center;justify-content:space-between;
@@ -642,6 +657,21 @@ body{
             <button class="s-cols-btn" data-cols="6" onclick="setGridCols(6)">6</button>
           </div>
         </div>
+        <div class="s-row">
+          <div class="s-label" id="s-lbl-thresh">⏱ แจ้งเตือนเวลารอ</div>
+          <div class="s-thresh-wrap">
+            <div class="s-thresh-grp">
+              <span class="s-thresh-dot y"></span>
+              <input class="s-input s-thresh-inp" id="s-thresh-y" type="number" min="1" max="999" oninput="setThreshold()">
+              <span class="s-thresh-unit" id="s-thresh-unit-y">นาที</span>
+            </div>
+            <div class="s-thresh-grp">
+              <span class="s-thresh-dot r"></span>
+              <input class="s-input s-thresh-inp" id="s-thresh-r" type="number" min="1" max="999" oninput="setThreshold()">
+              <span class="s-thresh-unit" id="s-thresh-unit-r">นาที</span>
+            </div>
+          </div>
+        </div>
         <div class="s-toggle-row">
           <span class="s-toggle-label" id="s-lbl-sound">🔔 เสียงแจ้งเตือนเมื่อมีออเดอร์ใหม่</span>
           <label class="s-toggle">
@@ -759,6 +789,8 @@ const LANGS = {
     s_lbl_sound:'🔔 เสียงแจ้งเตือนเมื่อมีออเดอร์ใหม่',
     s_lbl_barcode:'📷 ระบบสแกนบาร์โค้ด (กล้อง + เครื่องยิง)',
     s_lbl_lang:'ภาษา / Language',
+    s_lbl_thresh:'⏱ แจ้งเตือนเวลารอ',s_thresh_unit:'นาที',
+    elapsed_fmt:(m)=>m<60?`⏱ ${m} นาที`:`⏱ ${Math.floor(m/60)} ชม.${m%60>0?' '+(m%60)+' นาที':''}`,
     s_info_ver:'เวอร์ชั่น',s_info_compid:'Computer ID (active)',
     s_info_compname:'ชื่อสถานี (active)',s_info_staff:'พนักงานที่ login',
     s_btn_cancel:'ยกเลิก',s_btn_save:'💾 บันทึก',
@@ -811,6 +843,8 @@ const LANGS = {
     s_lbl_sound:'🔔 Sound alert on new order',
     s_lbl_barcode:'📷 Barcode scanner (camera + gun)',
     s_lbl_lang:'Language',
+    s_lbl_thresh:'⏱ Wait alert',s_thresh_unit:'min',
+    elapsed_fmt:(m)=>m<60?`⏱ ${m} min`:`⏱ ${Math.floor(m/60)}h${m%60>0?' '+(m%60)+'m':''}`,
     s_info_ver:'Version',s_info_compid:'Computer ID (active)',
     s_info_compname:'Station Name (active)',s_info_staff:'Logged-in staff',
     s_btn_cancel:'Cancel',s_btn_save:'💾 Save',
@@ -863,6 +897,9 @@ function applyLang(){
   setTxt('s-lbl-sound',_('s_lbl_sound'));
   setTxt('s-lbl-barcode',_('s_lbl_barcode'));
   setTxt('s-lbl-lang-setting',_('s_lbl_lang'));
+  setTxt('s-lbl-thresh',_('s_lbl_thresh'));
+  setTxt('s-thresh-unit-y',_('s_thresh_unit'));
+  setTxt('s-thresh-unit-r',_('s_thresh_unit'));
   setTxt('sCancelBtn',_('s_btn_cancel'));
   setTxt('sSaveBtn',_('s_btn_save'));
   // refresh select options
@@ -907,8 +944,10 @@ function setGridCols(n){
 const API = 'api_waiter.php';
 const BARCODE_MIN_LENGTH    = 1;  // ความยาวขั้นต่ำของรหัสที่รับได้
 const BARCODE_DIGITS_DISPLAY = 6;  // zero-pad ให้ครบกี่หลัก
-let refreshSec  = parseInt(localStorage.getItem('waiter_refresh_sec') || '30', 10);
-let soundEnabled = localStorage.getItem('waiter_sound') === '1';
+let refreshSec      = parseInt(localStorage.getItem('waiter_refresh_sec') || '30', 10);
+let soundEnabled    = localStorage.getItem('waiter_sound') === '1';
+let thresholdYellow = parseInt(localStorage.getItem('waiter_thresh_y') || '', 10) || <?= ALERT_THRESHOLD_YELLOW_DEFAULT ?>;
+let thresholdRed    = parseInt(localStorage.getItem('waiter_thresh_r') || '', 10) || <?= ALERT_THRESHOLD_RED_DEFAULT ?>;
 let   STAFF_ID    = 0;
 let   STAFF_NAME  = '';
 
@@ -1092,6 +1131,19 @@ function render() {
   el.innerHTML = parts.join('');
 }
 
+/* ── elapsed time helper ── */
+function elapsedMin(dateStr) {
+  if (!dateStr) return -1;
+  return Math.floor((Date.now() - new Date(dateStr.replace(' ','T')).getTime()) / 60000);
+}
+function setThreshold() {
+  const y = parseInt(document.getElementById('s-thresh-y').value, 10);
+  const r = parseInt(document.getElementById('s-thresh-r').value, 10);
+  if (y > 0) { thresholdYellow = y; localStorage.setItem('waiter_thresh_y', String(y)); }
+  if (r > 0) { thresholdRed    = r; localStorage.setItem('waiter_thresh_r', String(r)); }
+  render();
+}
+
 /* ── build card HTML ── */
 function buildCard(t, allowUnserve = false) {
   const total     = t.rows.length;
@@ -1108,7 +1160,11 @@ function buildCard(t, allowUnserve = false) {
     ? (t.queueName || t.tableName)
     : t.tableName;
 
-  const cls  = allDone ? 'c-done' : served > 0 ? 'c-part' : 'c-rdy';
+  const eMin = allDone ? -1 : elapsedMin(t.earliest);
+  const alertCls = eMin >= thresholdRed ? 'c-alert' : eMin >= thresholdYellow ? 'c-warn' : '';
+  const cls  = (allDone ? 'c-done' : served > 0 ? 'c-part' : 'c-rdy') + (alertCls ? ' ' + alertCls : '');
+  const elapsedBadge = (!allDone && eMin >= thresholdYellow)
+    ? `<span class="elapsed-badge">${_('elapsed_fmt', eMin)}</span>` : '';
   const pill = allDone
     ? `<span class="pill p-done">${_('pill_all_done')}</span>`
     : served > 0
@@ -1199,6 +1255,7 @@ function buildCard(t, allowUnserve = false) {
         ${t.isDelivery && t.tableName !== cardTitle ? `<div class="queue-badge">🎫 ${esc(t.tableName)}</div>` : ''}
         ${!t.isDelivery && t.queueName ? `<div class="queue-badge">🎫 ${esc(t.queueName)}</div>` : ''}
       </div>
+      ${elapsedBadge}
       ${pill}
     </div>
     <div class="c-meta">
@@ -1866,6 +1923,8 @@ async function openSettings() {
 
     document.getElementById('s-sound').checked   = soundEnabled;
     document.getElementById('s-barcode').checked = barcodeEnabled;
+    document.getElementById('s-thresh-y').value  = thresholdYellow;
+    document.getElementById('s-thresh-r').value  = thresholdRed;
     document.getElementById('sVerBadge').textContent = json.version || 'v1.1.0';
 
     const grid = document.getElementById('sInfoGrid');
