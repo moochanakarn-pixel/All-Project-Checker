@@ -522,12 +522,12 @@ body{
       </svg>
       <span id="rfBtnLbl">รีเฟรช</span>
     </button>
+    <button type="button" class="btn-lang" id="langBtn" onclick="toggleLang()" title="เปลี่ยนภาษา / Change Language">EN</button>
     <button type="button" class="btn-fullscreen" id="fsBtn" title="เต็มจอ">
       <svg class="fs-ico-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
       <svg class="fs-ico-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="display:none"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
       <span id="fsBtnLbl">เต็มจอ</span>
     </button>
-    <button type="button" class="btn-lang" id="langBtn" onclick="toggleLang()" title="เปลี่ยนภาษา / Change Language">EN</button>
   </div>
 </div>
 
