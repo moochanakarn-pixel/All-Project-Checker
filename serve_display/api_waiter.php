@@ -22,6 +22,22 @@ function tableExists($conn, $table)
     return $cache[$table] = $exists;
 }
 
+function columnExists($conn, $table, $column)
+{
+    static $cache = array();
+    $key = $table . '.' . $column;
+    if (isset($cache[$key])) return $cache[$key];
+    $db   = $conn->query("SELECT DATABASE()")->fetch_row()[0];
+    $stmt = $conn->prepare(
+        "SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ? LIMIT 1"
+    );
+    $stmt->bind_param('sss', $db, $table, $column);
+    $stmt->execute();
+    $exists = (bool)$stmt->get_result()->fetch_row();
+    $stmt->close();
+    return $cache[$key] = $exists;
+}
+
 function resolveStationFilter($conn)
 {
     $computerId  = (int)CURRENT_COMPUTER_ID;
@@ -131,6 +147,7 @@ try {
         $stationFilter      = resolveStationFilter($conn);
         $allowedZoneIds     = $stationFilter['allowed_zone_ids'];
         $allowedSaleModeIds = $stationFilter['allowed_sale_mode_ids'];
+        $hasSaleModeCol     = columnExists($conn, 'orderprocessdetailfront', 'SaleModeID');
         $needZoneJoin       = !empty($allowedZoneIds);
         $zoneJoinSql        = $needZoneJoin
             ? "\n            LEFT JOIN tableno tn ON tn.TableID = o.TableID AND tn.Deleted = 0"
@@ -138,8 +155,11 @@ try {
         $zoneWhereSql       = $needZoneJoin
             ? "\n              AND tn.ZoneID IN (" . implode(',', $allowedZoneIds) . ")"
             : '';
-        $saleModeWhereSql   = !empty($allowedSaleModeIds)
+        $saleModeWhereSql     = ($hasSaleModeCol && !empty($allowedSaleModeIds))
             ? "\n              AND o.SaleModeID IN (" . implode(',', $allowedSaleModeIds) . ")"
+            : '';
+        $saleModeWhereSqlCook = ($hasSaleModeCol && !empty($allowedSaleModeIds))
+            ? "\n              AND c.SaleModeID IN (" . implode(',', $allowedSaleModeIds) . ")"
             : '';
 
         $sql = "
@@ -162,7 +182,7 @@ try {
                 CASE WHEN o.ServingDateTime IS NOT NULL THEN 1 ELSE 0 END AS ServeStatus,
                 TRIM(COALESCE(s.StaffFirstName, '')) AS ServingStaffName,
                 TRIM(COALESCE(tr.QueueName, '')) AS QueueName,
-                COALESCE(o.SaleModeID, 0) AS SaleModeID,
+                " . ($hasSaleModeCol ? "COALESCE(o.SaleModeID, 0)" : "0") . " AS SaleModeID,
                 TRIM(COALESCE(od.Comment, '')) AS ItemComment,
                 COALESCE(od.Price, 0) AS ItemPrice
             FROM orderprocessdetailfront o
@@ -195,7 +215,7 @@ try {
                    c.ProcessStatus, c.SubmitOrderDateTime
             FROM orderprocessdetailfront c{$cookZoneJoin}
             WHERE c.ProcessStatus IN (0, 2)
-              AND c.SubmitOrderDateTime >= NOW() - INTERVAL 24 HOUR{$saleModeWhereSql}{$cookZoneWhere}
+              AND c.SubmitOrderDateTime >= NOW() - INTERVAL 24 HOUR{$saleModeWhereSqlCook}{$cookZoneWhere}
             ORDER BY c.TableID ASC, c.SubmitOrderDateTime ASC
         ";
         $cookResult = $conn->query($cookSql);
