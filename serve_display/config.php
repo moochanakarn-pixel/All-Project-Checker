@@ -13,7 +13,8 @@ function loadLocalSettings()
     }
 
     // ถ้า script รันจากโฟลเดอร์สถานี (เช่น S1/) ให้ merge ทับ
-    $stationDir  = dirname(realpath($_SERVER['SCRIPT_FILENAME'] ?? '') ?: __DIR__);
+    $scriptReal  = realpath($_SERVER['SCRIPT_FILENAME'] ?? '');
+    $stationDir  = $scriptReal !== false ? dirname($scriptReal) : __DIR__;
     $stationFile = $stationDir . DIRECTORY_SEPARATOR . 'settings.local.php';
     if (is_file($stationFile) && realpath($stationFile) !== realpath($parentFile)) {
         $s = require $stationFile;
@@ -110,7 +111,8 @@ function getMachineDisplayName()
 function getSettingsLocalFilePath()
 {
     // บันทึกลงโฟลเดอร์สถานีถ้า script อยู่คนละโฟลเดอร์กับ config.php
-    $stationDir  = dirname(realpath($_SERVER['SCRIPT_FILENAME'] ?? '') ?: __DIR__);
+    $scriptReal  = realpath($_SERVER['SCRIPT_FILENAME'] ?? '');
+    $stationDir  = $scriptReal !== false ? dirname($scriptReal) : __DIR__;
     $stationFile = $stationDir . DIRECTORY_SEPARATOR . 'settings.local.php';
     if (realpath($stationDir) !== realpath(__DIR__)) {
         return $stationFile;
