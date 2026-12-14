@@ -2205,11 +2205,11 @@ function _sGetCtx() {
   return soundSys.ctx;
 }
 
-function playAlertSound() {
+async function playAlertSound() {
   if (!soundSys.enabled || !soundSys.buf) return;
   try {
     const ctx = _sGetCtx();
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state === 'suspended') await ctx.resume();
     const src = ctx.createBufferSource();
     src.buffer = soundSys.buf;
     src.connect(ctx.destination);
@@ -2278,7 +2278,7 @@ async function initSound() {
       _sGetCtx().decodeAudioData(ab, buf => {
         soundSys.buf = buf;
         _sSoundLoaded('alert.wav (Server)');
-      }, () => {});
+      }, () => _sSoundNotFound('โหลดไฟล์เสียงไม่ได้ — เลือกไฟล์ด้านล่าง'));
       loaded = true;
     }
   } catch(e) {}
