@@ -4,13 +4,23 @@
 // =============================
 function loadLocalSettings()
 {
-    $file = __DIR__ . DIRECTORY_SEPARATOR . 'settings.local.php';
-    if (!is_file($file)) {
-        return array();
+    // โหลด settings ของโฟลเดอร์แม่ก่อน (DB config หลัก)
+    $parentFile = __DIR__ . DIRECTORY_SEPARATOR . 'settings.local.php';
+    $parentSettings = array();
+    if (is_file($parentFile)) {
+        $s = require $parentFile;
+        if (is_array($s)) $parentSettings = $s;
     }
 
-    $settings = require $file;
-    return is_array($settings) ? $settings : array();
+    // ถ้า script รันจากโฟลเดอร์สถานี (เช่น S1/) ให้ merge ทับ
+    $stationDir  = dirname(realpath($_SERVER['SCRIPT_FILENAME'] ?? '') ?: __DIR__);
+    $stationFile = $stationDir . DIRECTORY_SEPARATOR . 'settings.local.php';
+    if (is_file($stationFile) && realpath($stationFile) !== realpath($parentFile)) {
+        $s = require $stationFile;
+        if (is_array($s)) return array_merge($parentSettings, $s);
+    }
+
+    return $parentSettings;
 }
 
 function localSetting(array $settings, $key, $default)
@@ -99,6 +109,12 @@ function getMachineDisplayName()
 
 function getSettingsLocalFilePath()
 {
+    // บันทึกลงโฟลเดอร์สถานีถ้า script อยู่คนละโฟลเดอร์กับ config.php
+    $stationDir  = dirname(realpath($_SERVER['SCRIPT_FILENAME'] ?? '') ?: __DIR__);
+    $stationFile = $stationDir . DIRECTORY_SEPARATOR . 'settings.local.php';
+    if (realpath($stationDir) !== realpath(__DIR__)) {
+        return $stationFile;
+    }
     return __DIR__ . DIRECTORY_SEPARATOR . 'settings.local.php';
 }
 
