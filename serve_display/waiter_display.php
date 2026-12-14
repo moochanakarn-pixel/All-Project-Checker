@@ -530,6 +530,13 @@ body[data-font="L"] .m-item{font-size:14px}
 .scan-flash.show{opacity:1}
 .scan-digit-bar{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:rgba(10,30,60,.92);color:#fff;font-size:15px;font-weight:700;padding:9px 22px;border-radius:999px;z-index:9998;letter-spacing:.18em;box-shadow:var(--shadow);display:none;backdrop-filter:blur(8px);white-space:nowrap}
 .scan-digit-bar.show{display:block}
+/* SOUND FILE UI */
+.sound-row{display:flex;align-items:center;gap:6px;padding:4px 0 2px}
+.sound-fname{font-size:11px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sound-fname.loaded{color:var(--success);font-weight:700}
+.sound-btn{padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:#fff;font-family:inherit;white-space:nowrap;transition:opacity .15s}
+.sound-btn:disabled{opacity:.45;cursor:not-allowed}
+.sound-upload-lbl{padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:var(--surface-soft);font-family:inherit;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -733,6 +740,11 @@ body[data-font="L"] .m-item{font-size:14px}
             <input type="checkbox" id="s-sound">
             <span class="s-toggle-track"></span>
           </label>
+        </div>
+        <div class="sound-row" id="soundFileRow">
+          <span class="sound-fname" id="wSoundName">กำลังโหลด...</span>
+          <button type="button" class="sound-btn" id="wSoundPreview" disabled>&#9654; ทดสอบ</button>
+          <label class="sound-upload-lbl">เลือกไฟล์<input type="file" id="wSoundFile" accept="audio/*" style="display:none"></label>
         </div>
         <div class="s-toggle-row">
           <span class="s-toggle-label" id="s-lbl-barcode">📷 ระบบสแกนบาร์โค้ด (กล้อง + เครื่องยิง)</span>
@@ -1121,6 +1133,7 @@ async function loadData() {
     stationZoneIds     = (json.allowed_zone_ids     || []).map(Number);
     stationSaleModeIds = (json.allowed_sale_mode_ids || []).map(Number);
     rawRows      = json.rows;
+    checkForNewOrders(rawRows.filter(r => r.ServeStatus == 0));
     applyNonKds(rawRows);
     cooking      = json.cooking      || {};
     cookingRows  = json.cooking_rows || [];
@@ -2138,6 +2151,7 @@ async function saveSettings() {
   localStorage.setItem('waiter_barcode', newBarcode ? '1' : '0');
   refreshSec     = newRefresh;
   soundEnabled   = newSound;
+  soundSys.enabled = newSound;
   barcodeEnabled = newBarcode;
   applyBarcodeEnabled();
 
@@ -2180,7 +2194,141 @@ applySortOrder();
 document.getElementById('loginInput').addEventListener('keydown', e => {
   if (e.key === 'Enter') doLogin();
 });
+
+/* ============================================================
+   SOUND SYSTEM
+============================================================ */
+const soundSys = {enabled: false, buf: null, ctx: null, lastIds: null};
+
+function _sGetCtx() {
+  if (!soundSys.ctx) soundSys.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  return soundSys.ctx;
+}
+
+function playAlertSound() {
+  if (!soundSys.enabled || !soundSys.buf) return;
+  try {
+    const ctx = _sGetCtx();
+    if (ctx.state === 'suspended') ctx.resume();
+    const src = ctx.createBufferSource();
+    src.buffer = soundSys.buf;
+    src.connect(ctx.destination);
+    src.start(0);
+  } catch(e) {}
+}
+
+function checkForNewOrders(rows) {
+  const ids = new Set(rows.map(r => String(r.ProcessID)));
+  if (soundSys.lastIds === null) { soundSys.lastIds = ids; return; }
+  let hasNew = false;
+  ids.forEach(id => { if (!soundSys.lastIds.has(id)) hasNew = true; });
+  soundSys.lastIds = ids;
+  if (hasNew) playAlertSound();
+}
+
+function _sSoundLoaded(label) {
+  const n = document.getElementById('wSoundName');
+  const p = document.getElementById('wSoundPreview');
+  if (n) { n.textContent = label; n.className = 'sound-fname loaded'; }
+  if (p) p.disabled = false;
+}
+
+function _sSoundNotFound(msg) {
+  const n = document.getElementById('wSoundName');
+  const p = document.getElementById('wSoundPreview');
+  if (n) { n.textContent = msg; n.className = 'sound-fname'; }
+  if (p) p.disabled = true;
+}
+
+function _openSoundDB() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open('waiter_sound_db', 1);
+    req.onupgradeneeded = e => e.target.result.createObjectStore('sounds');
+    req.onsuccess = e => res(e.target.result);
+    req.onerror = e => rej(e);
+  });
+}
+
+async function _saveSoundCache(ab, name) {
+  try {
+    const db = await _openSoundDB();
+    db.transaction('sounds', 'readwrite').objectStore('sounds').put({buffer: ab, name}, 'alert');
+  } catch(e) {}
+}
+
+async function _loadSoundCache() {
+  try {
+    const db = await _openSoundDB();
+    return await new Promise(res => {
+      const req = db.transaction('sounds', 'readonly').objectStore('sounds').get('alert');
+      req.onsuccess = () => res(req.result || null);
+      req.onerror  = () => res(null);
+    });
+  } catch(e) { return null; }
+}
+
+async function initSound() {
+  soundSys.enabled = soundEnabled;
+
+  let loaded = false;
+  try {
+    const res = await fetch('assets/sounds/alert.wav', {cache: 'no-cache'});
+    if (res.ok) {
+      const ab = await res.arrayBuffer();
+      _sGetCtx().decodeAudioData(ab, buf => {
+        soundSys.buf = buf;
+        _sSoundLoaded('alert.wav (Server)');
+      }, () => {});
+      loaded = true;
+    }
+  } catch(e) {}
+
+  if (!loaded) {
+    const cached = await _loadSoundCache();
+    if (cached) {
+      try {
+        _sGetCtx().decodeAudioData(cached.buffer.slice(0), buf => {
+          soundSys.buf = buf;
+          _sSoundLoaded(cached.name + ' (บันทึกไว้)');
+        }, () => _sSoundNotFound('ไม่พบไฟล์เสียง — เลือกไฟล์ด้านล่าง'));
+      } catch(e) { _sSoundNotFound('ไม่พบไฟล์เสียง — เลือกไฟล์ด้านล่าง'); }
+    } else {
+      _sSoundNotFound('ไม่พบไฟล์เสียง — เลือกไฟล์ด้านล่าง');
+    }
+  }
+
+  document.getElementById('wSoundFile')?.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const ab = ev.target.result;
+      _sGetCtx().decodeAudioData(ab.slice(0), buf => {
+        soundSys.buf = buf;
+        _sSoundLoaded(file.name + ' (อัปโหลด)');
+        _saveSoundCache(ab, file.name);
+      }, () => toast('ไม่สามารถโหลดไฟล์เสียงนี้ได้', true));
+    };
+    reader.readAsArrayBuffer(file);
+  });
+
+  document.getElementById('wSoundPreview')?.addEventListener('click', () => {
+    if (!soundSys.buf) return;
+    const prev = soundSys.enabled;
+    soundSys.enabled = true;
+    playAlertSound();
+    soundSys.enabled = prev;
+  });
+
+  document.getElementById('s-sound')?.addEventListener('change', e => {
+    soundSys.enabled = e.target.checked;
+    soundEnabled = e.target.checked;
+    localStorage.setItem('waiter_sound', e.target.checked ? '1' : '0');
+  });
+}
+
 initAuth();
+initSound();
 </script>
 
     <script>
