@@ -1,5 +1,44 @@
 # Serve Display — Changelog
 
+## v1.5.0 (2026-12-14)
+
+### 🔔 ฟีเจอร์ใหม่
+- **[Sound] เสียงแจ้งเตือนออเดอร์ใหม่** — โหลด `alert.wav` จาก server อัตโนมัติ; fallback ไป IndexedDB (ไฟล์ที่เคย upload ไว้); รองรับ upload ไฟล์เสียงเอง; preview ก่อนใช้งาน; toggle เปิด/ปิดมีผลทันที
+- **[Multi-station] โฟลเดอร์สถานีตัวอย่าง S1 / S2** — แต่ละโฟลเดอร์มี 3 ไฟล์เท่านั้น: `waiter_display.php`, `api_waiter.php` (one-line include), และ `settings.local.php` (เฉพาะ computer_id + computer_name)
+
+### 🐛 Bug Fixes
+- **[Sound] `ctx.resume()` ไม่ await** — `playAlertSound` ยิง `start(0)` ก่อน AudioContext resume เสร็จ → ไม่มีเสียงบน Chrome/Safari; แก้เป็น `async/await`
+- **[Sound] `decodeAudioData` error เงียบ** — ถ้า WAV โหลดไม่ได้ UI ค้างแสดง "กำลังโหลด..." ตลอด; แก้ให้ error callback เรียก `_sSoundNotFound()`
+- **[Multi-station] Assets 404 บน S1/S2** — `icon-192.png`, `favicon.png`, `manifest.json`, `alert.wav` ใช้ relative path → 404 เมื่อเปิดจาก subfolder; แก้ด้วย `getAssetBase()` ใน `config.php` คำนวณ prefix `../` อัตโนมัติ
+
+### ⚙️ Internal
+- เพิ่ม `getAssetBase()` ใน `config.php`
+- เพิ่ม `ASSET_BASE` JS constant สำหรับ path ไฟล์ assets ใน JS
+
+---
+
+## v1.4.2 (2026-12-14)
+
+### ✨ ฟีเจอร์ใหม่
+- **[Multi-station] รองรับโฟลเดอร์สถานีย่อย (S1/, S2/, ...)** — `loadLocalSettings()` merge parent `settings.local.php` (DB config) กับ station `settings.local.php` (Computer ID) อัตโนมัติ; `getSettingsLocalFilePath()` บันทึกลงโฟลเดอร์สถานีที่ถูกต้อง
+
+### 🐛 Bug Fixes
+- **[Config] `realpath()` fallback ผิด** — `dirname(realpath('') ?: __DIR__)` คืนค่า parent ของ `__DIR__` เมื่อ `SCRIPT_FILENAME` ว่าง ทำให้ settings อ่าน/เขียนผิดโฟลเดอร์; แก้โดยเช็ค `!== false` ก่อนเรียก `dirname()`
+
+---
+
+## v1.4.1 (2026-12-11)
+
+### 🎨 UI
+- **[Header] เปลี่ยน icon หัวโปรแกรม** — แทน emoji 🍽️ ด้วยรูป `icon-192.png` (PWA icon จริง)
+- **[Empty state] ลบ emoji** — 🎉/📋/🍳 ใน placeholder "รอเสิร์ฟ / เสิร์ฟแล้ว / อยู่ในครัว" ถูกลบออก
+
+### 🐛 Bug Fixes
+- **[Pill] ⏳ หลงเหลือใน partial-serve badge** — ลบออกจาก pill แสดงสัดส่วน `served/total`
+- **Dead code** — ลบ `saleModeIcon()` call ที่ไม่ได้ใช้ผลลัพธ์ และ CSS class `.mode-sep-icon` ที่ไม่มีผล
+
+---
+
 ## v1.4.0 (2026-12-11)
 
 ### 🎨 UI
