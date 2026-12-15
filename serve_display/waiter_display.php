@@ -2324,9 +2324,18 @@ async function initSound() {
 
   document.getElementById('s-sound')?.addEventListener('change', e => {
     soundSys.enabled = e.target.checked;
-    soundEnabled = e.target.checked;
-    localStorage.setItem('waiter_sound', e.target.checked ? '1' : '0');
+    // ไม่บันทึก localStorage ที่นี่ — saveSettings() จัดการให้ เพื่อให้ Cancel ยังคืนค่าได้
   });
+
+  // ปลดล็อก AudioContext เมื่อผู้ใช้กดครั้งแรก (browser autoplay policy)
+  function _unlockAudio() {
+    if (soundSys.ctx && soundSys.ctx.state === 'suspended') {
+      soundSys.ctx.resume().catch(() => {});
+    }
+  }
+  document.addEventListener('click',      _unlockAudio, {capture: true, passive: true});
+  document.addEventListener('touchstart', _unlockAudio, {capture: true, passive: true});
+  document.addEventListener('keydown',    _unlockAudio, {capture: true, passive: true});
 }
 
 initAuth();

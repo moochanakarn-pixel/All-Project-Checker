@@ -1,5 +1,13 @@
 # Serve Display — Changelog
 
+## v1.5.1 (2026-12-15)
+
+### 🐛 Bug Fixes
+- **[Sound] AudioContext ไม่ถูก unlock บน Chrome/Safari** — `ctx.resume()` ต้องเรียกจาก user gesture เท่านั้น; ถ้าเสียงดังจาก timer อัตโนมัติ (ไม่มีการกด) context ยังคง suspended → ไม่มีเสียง; แก้โดยเพิ่ม `click`/`touchstart`/`keydown` listener ที่ call `ctx.resume()` เมื่อผู้ใช้กดครั้งแรก
+- **[Sound] toggle เสียงใน Settings บันทึก localStorage ทันที ทำให้ Cancel ไม่คืนค่า** — listener ใน `initSound()` เรียก `localStorage.setItem` ทุกครั้งที่ toggle เปลี่ยน ทำให้กด Cancel แล้วค่ายังเปลี่ยน; แก้โดยลบ `localStorage.setItem` ออกจาก listener (`saveSettings()` จัดการให้แล้ว)
+
+---
+
 ## v1.5.0 (2026-12-14)
 
 ### 🔔 ฟีเจอร์ใหม่
