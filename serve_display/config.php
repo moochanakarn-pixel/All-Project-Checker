@@ -108,6 +108,13 @@ function getMachineDisplayName()
     return '';
 }
 
+function getAssetBase()
+{
+    $scriptReal = realpath($_SERVER['SCRIPT_FILENAME'] ?? '');
+    $scriptDir  = $scriptReal !== false ? dirname($scriptReal) : __DIR__;
+    return (realpath($scriptDir) !== realpath(__DIR__)) ? '../' : '';
+}
+
 function getSettingsLocalFilePath()
 {
     // บันทึกลงโฟลเดอร์สถานีถ้า script อยู่คนละโฟลเดอร์กับ config.php

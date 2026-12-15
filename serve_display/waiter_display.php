@@ -1,4 +1,5 @@
-<?php require_once __DIR__ . '/config.php'; require_once __DIR__ . '/auth_check.php'; ?>
+<?php require_once __DIR__ . '/config.php'; require_once __DIR__ . '/auth_check.php';
+$assetBase = getAssetBase(); ?>
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -10,9 +11,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="เสิร์ฟ">
 <title>Serve Display</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="manifest" href="<?= $assetBase ?>manifest.json">
+<link rel="icon" type="image/png" href="<?= $assetBase ?>favicon.png">
+<link rel="apple-touch-icon" href="<?= $assetBase ?>icon-512.png">
 <style>
 :root{
     --bg:#edf5ff;--bg-2:#fff7ed;
@@ -556,7 +557,7 @@ body[data-font="L"] .m-item{font-size:14px}
 <!-- HEADER -->
 <div class="hdr">
   <div class="hdr-l" id="hdrLogo" title="กดสามครั้งเพื่อตั้งค่า">
-    <img src="icon-192.png" class="hdr-icon" alt="">
+    <img src="<?= $assetBase ?>icon-192.png" class="hdr-icon" alt="">
     <div>
       <div class="hdr-title" id="hdrTitle">เสิร์ฟอาหาร</div>
       <div class="hdr-sub">Serve Display</div>
@@ -1074,7 +1075,8 @@ function setAutoHide(v) {
   }
 }
 
-const API ='api_waiter.php';
+const API        = 'api_waiter.php';
+const ASSET_BASE = '<?= $assetBase ?>';
 const BARCODE_MIN_LENGTH    = 1;  // ความยาวขั้นต่ำของรหัสที่รับได้
 const BARCODE_DIGITS_DISPLAY = 6;  // zero-pad ให้ครบกี่หลัก
 let refreshSec      = parseInt(localStorage.getItem('waiter_refresh_sec') || '30', 10);
@@ -2272,7 +2274,7 @@ async function initSound() {
 
   let loaded = false;
   try {
-    const res = await fetch('assets/sounds/alert.wav', {cache: 'no-cache'});
+    const res = await fetch(ASSET_BASE + 'assets/sounds/alert.wav', {cache: 'no-cache'});
     if (res.ok) {
       const ab = await res.arrayBuffer();
       _sGetCtx().decodeAudioData(ab, buf => {
