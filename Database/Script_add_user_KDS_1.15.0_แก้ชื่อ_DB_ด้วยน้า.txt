@@ -1,106 +1,58 @@
 -- ============================================================
--- KDS / Serve Display — สร้าง database user สำหรับโปรแกรม
+-- KDS / Serve Display — สร้าง database user
 -- Version : 1.15.0
--- ใช้ได้กับ : checker (KDS) และ serve_display (จอเสิร์ฟ)
--- ============================================================
--- วิธีใช้:
---   แบบ A (ง่าย)   : แก้ชื่อ DB ใน STEP 2 แล้วรันทั้งไฟล์
---   แบบ B (อัตโนมัติ): รัน STEP 2B ก่อน → copy output → รันต่อ
+-- >>> แก้ sushiseki_branch เป็นชื่อ Database จริงก่อนรัน <<<
 -- ============================================================
 
 
--- ============================================================
--- STEP 1 : สร้าง User  (IF NOT EXISTS = รันซ้ำได้ไม่ error)
--- ============================================================
--- หมายเหตุ: ถ้า user มีอยู่แล้วจะ error → ลบก่อนด้วย DROP USER แล้วรันใหม่
--- DROP USER 'kds_user'@'%'; DROP USER 'kds_user'@'localhost'; DROP USER 'kds_user'@'127.0.0.1';
+-- 1. สร้าง User
 CREATE USER 'kds_user'@'%'         IDENTIFIED BY 'kds@2026';
 CREATE USER 'kds_user'@'localhost'  IDENTIFIED BY 'kds@2026';
 CREATE USER 'kds_user'@'127.0.0.1' IDENTIFIED BY 'kds@2026';
 
 
--- ============================================================
--- STEP 2A : Grant แบบ Static
--- >>> แก้ sushiseki_branch เป็นชื่อ Database จริงก่อนรัน <<<
--- ============================================================
-
--- ── SELECT เท่านั้น ──────────────────────────────────────────
-GRANT SELECT ON sushiseki_branch.ordertransactionfront                  TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
-GRANT SELECT ON sushiseki_branch.orderdetailfront                       TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
-GRANT SELECT ON sushiseki_branch.ordercommentlinkfront                  TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
-GRANT SELECT ON sushiseki_branch.ordercommentdetail                     TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
-GRANT SELECT ON sushiseki_branch.ordercommentwithpricedetail            TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
-GRANT SELECT ON sushiseki_branch.orderdetail                            TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
-GRANT SELECT ON sushiseki_branch.staffs                                 TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
-GRANT SELECT ON sushiseki_branch.salemode                               TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
-GRANT SELECT ON sushiseki_branch.productdept                            TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
-GRANT SELECT ON sushiseki_branch.productgroup                           TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
-GRANT SELECT ON sushiseki_branch.printers                               TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
-GRANT SELECT ON sushiseki_branch.checkeraccessprinter                   TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
-GRANT SELECT ON sushiseki_branch.checkeraccesssalemode                  TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
-GRANT SELECT ON sushiseki_branch.checkeraccesstablezone                 TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
-GRANT SELECT ON sushiseki_branch.productlevel                           TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
-GRANT SELECT ON sushiseki_branch.tablezone                              TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
-GRANT SELECT ON sushiseki_branch.tableno                                TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
-GRANT SELECT ON sushiseki_branch.computername                           TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
-GRANT SELECT ON sushiseki_branch.salemodestatus                         TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
-GRANT SELECT ON sushiseki_branch.programpropertyvalue                   TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+-- 2. Grant SELECT
+GRANT SELECT ON sushiseki_branch.ordertransactionfront                   TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT ON sushiseki_branch.orderdetailfront                        TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT ON sushiseki_branch.ordercommentlinkfront                   TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT ON sushiseki_branch.ordercommentdetail                      TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT ON sushiseki_branch.ordercommentwithpricedetail             TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT ON sushiseki_branch.orderdetail                             TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT ON sushiseki_branch.staffs                                  TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT ON sushiseki_branch.salemode                                TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT ON sushiseki_branch.salemodestatus                          TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT ON sushiseki_branch.productdept                             TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT ON sushiseki_branch.productgroup                            TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT ON sushiseki_branch.productlevel                            TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT ON sushiseki_branch.printers                                TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT ON sushiseki_branch.checkeraccessprinter                    TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT ON sushiseki_branch.checkeraccesssalemode                   TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT ON sushiseki_branch.checkeraccesstablezone                  TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT ON sushiseki_branch.tablezone                               TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT ON sushiseki_branch.tableno                                 TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT ON sushiseki_branch.computername                            TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT ON sushiseki_branch.programpropertyvalue                    TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
 GRANT SELECT ON sushiseki_branch.OrderProcessDetail_DisplayStatusInQueue TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
 
--- ── SELECT + UPDATE ──────────────────────────────────────────
-GRANT SELECT, UPDATE ON sushiseki_branch.products                       TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
 
--- ── SELECT + INSERT + UPDATE + DELETE ────────────────────────
+-- 3. Grant SELECT, UPDATE
+GRANT SELECT, UPDATE ON sushiseki_branch.products                        TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+
+
+-- 4. Grant SELECT, INSERT, UPDATE, DELETE
 GRANT SELECT, INSERT, UPDATE, DELETE ON sushiseki_branch.orderprocessdetailfront TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
 
--- ── SELECT + INSERT ──────────────────────────────────────────
-GRANT SELECT, INSERT ON sushiseki_branch.kds_printjoborderdetailfront   TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
-GRANT SELECT, INSERT ON sushiseki_branch.kds_printjoborderdetail        TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
 
--- ── Apply ────────────────────────────────────────────────────
+-- 5. Grant SELECT, INSERT
+GRANT SELECT, INSERT ON sushiseki_branch.kds_printjoborderdetailfront    TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT, INSERT ON sushiseki_branch.kds_printjoborderdetail         TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+
+
+-- 6. Apply
 FLUSH PRIVILEGES;
 
 
--- ============================================================
--- STEP 2B : Grant แบบ Dynamic  (ทางเลือก — ถ้าไม่รู้ชื่อ DB)
--- รัน SELECT นี้ใน MySQL → copy output → วางแล้วรัน → FLUSH
--- ============================================================
-/*
-SELECT CONCAT(
-    'GRANT ', privs, ' ON `', TABLE_SCHEMA, '`.`', TABLE_NAME,
-    '` TO ''kds_user''@''%'', ''kds_user''@''localhost'', ''kds_user''@''127.0.0.1'';'
-) AS grant_sql
-FROM (
-    SELECT TABLE_SCHEMA, TABLE_NAME,
-        CASE TABLE_NAME
-            WHEN 'products'                              THEN 'SELECT, UPDATE'
-            WHEN 'orderprocessdetailfront'               THEN 'SELECT, INSERT, UPDATE, DELETE'
-            WHEN 'kds_printjoborderdetailfront'          THEN 'SELECT, INSERT'
-            WHEN 'kds_printjoborderdetail'               THEN 'SELECT, INSERT'
-            ELSE 'SELECT'
-        END AS privs
-    FROM information_schema.TABLES
-    WHERE TABLE_SCHEMA NOT IN ('information_schema', 'mysql', 'performance_schema', 'sys')
-      AND TABLE_NAME IN (
-          'ordertransactionfront', 'orderdetailfront',
-          'ordercommentlinkfront', 'ordercommentdetail',
-          'ordercommentwithpricedetail', 'orderdetail',
-          'staffs', 'salemode', 'salemodestatus',
-          'productdept', 'productgroup', 'printers',
-          'checkeraccessprinter', 'checkeraccesssalemode', 'checkeraccesstablezone',
-          'productlevel', 'tablezone', 'tableno', 'computername',
-          'programpropertyvalue', 'OrderProcessDetail_DisplayStatusInQueue',
-          'products', 'orderprocessdetailfront',
-          'kds_printjoborderdetailfront', 'kds_printjoborderdetail'
-      )
-) t
-ORDER BY TABLE_SCHEMA, TABLE_NAME;
-*/
-
-
--- ============================================================
--- STEP 3 : ตรวจสอบ
--- ============================================================
+-- 7. ตรวจสอบ
 SHOW GRANTS FOR 'kds_user'@'%';
 SHOW GRANTS FOR 'kds_user'@'localhost';
 SHOW GRANTS FOR 'kds_user'@'127.0.0.1';
