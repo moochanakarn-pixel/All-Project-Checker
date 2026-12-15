@@ -12,9 +12,11 @@
 -- ============================================================
 -- STEP 1 : สร้าง User  (IF NOT EXISTS = รันซ้ำได้ไม่ error)
 -- ============================================================
-CREATE USER IF NOT EXISTS 'kds_user'@'%'         IDENTIFIED BY 'kds@2026';
-CREATE USER IF NOT EXISTS 'kds_user'@'localhost'  IDENTIFIED BY 'kds@2026';
-CREATE USER IF NOT EXISTS 'kds_user'@'127.0.0.1' IDENTIFIED BY 'kds@2026';
+-- หมายเหตุ: ถ้า user มีอยู่แล้วจะ error → ลบก่อนด้วย DROP USER แล้วรันใหม่
+-- DROP USER 'kds_user'@'%'; DROP USER 'kds_user'@'localhost'; DROP USER 'kds_user'@'127.0.0.1';
+CREATE USER 'kds_user'@'%'         IDENTIFIED BY 'kds@2026';
+CREATE USER 'kds_user'@'localhost'  IDENTIFIED BY 'kds@2026';
+CREATE USER 'kds_user'@'127.0.0.1' IDENTIFIED BY 'kds@2026';
 
 
 -- ============================================================
