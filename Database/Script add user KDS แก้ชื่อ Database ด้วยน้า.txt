@@ -16,6 +16,8 @@ GRANT SELECT ON sushiseki_branch.productdept                 TO 'kds_user'@'%', 
 GRANT SELECT ON sushiseki_branch.productgroup                TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
 GRANT SELECT ON sushiseki_branch.printers                    TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
 GRANT SELECT ON sushiseki_branch.checkeraccessprinter        TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT ON sushiseki_branch.checkeraccesssalemode       TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
+GRANT SELECT ON sushiseki_branch.checkeraccesstablezone      TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
 GRANT SELECT ON sushiseki_branch.productlevel                TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
 GRANT SELECT ON sushiseki_branch.tablezone                   TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
 GRANT SELECT ON sushiseki_branch.tableno                     TO 'kds_user'@'%', 'kds_user'@'localhost', 'kds_user'@'127.0.0.1';
