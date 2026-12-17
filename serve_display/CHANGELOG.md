@@ -1,5 +1,13 @@
 # Serve Display — Changelog
 
+## v1.5.3 (2026-12-17)
+
+### 🐛 Bug Fixes
+- **[Sound] `_unlockAudio` listeners ค้างหลัง unlock** — click/touchstart/keydown listeners ยังคงอยู่ตลอดอายุหน้าแม้ AudioContext เป็น `running` แล้ว ทำให้ fire โดยไม่จำเป็นทุกครั้งที่กด; แก้ให้ listeners ลบตัวเองออกเมื่อ unlock สำเร็จ
+- **[PWA] `urlencode()` ควรเป็น `rawurlencode()`** — `urlencode` encode space เป็น `+` ซึ่งผิด RFC 3986 สำหรับ path segment; เปลี่ยนเป็น `rawurlencode()` ให้ได้ `%20` ตาม spec (ไม่มีผลในทางปฏิบัติเพราะ path ไม่มีช่องว่าง แต่ถูกต้อง)
+
+---
+
 ## v1.5.2 (2026-12-17)
 
 ### 🐛 Bug Fixes
