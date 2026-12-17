@@ -11,7 +11,7 @@ $assetBase = getAssetBase(); ?>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="เสิร์ฟ">
 <title>Serve Display</title>
-<link rel="manifest" href="manifest.php">
+<link rel="manifest" href="manifest.php?from=<?= urlencode($_SERVER['SCRIPT_NAME'] ?? '') ?>">
 <link rel="icon" type="image/png" href="<?= $assetBase ?>favicon.png">
 <link rel="apple-touch-icon" href="<?= $assetBase ?>icon-512.png">
 <style>
