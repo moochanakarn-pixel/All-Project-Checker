@@ -1,5 +1,12 @@
 # Serve Display — Changelog
 
+## v1.5.2 (2026-12-17)
+
+### 🐛 Bug Fixes
+- **[PWA] Bookmark/Add to Home Screen เปิดมาผิดหน้า** — `start_url: 'waiter_display.php'` ใน manifest เป็น relative URL ที่บราวเซอร์บางตัว resolve ผิด ทำให้กด shortcut แล้วเด้งไป `/ServeDisplay/waiter_display.php` แทนที่จะเป็น `/ServeDisplay/S8/waiter_display.php`; แก้โดยส่ง `?from=SCRIPT_NAME` จาก `waiter_display.php` ให้ `manifest.php` แล้วใช้เป็น **absolute** `start_url` (เหมือน Checker); เพิ่ม `scope` ให้แต่ละสถานีติดตั้ง PWA แยกกันได้ถูกต้อง
+
+---
+
 ## v1.5.1 (2026-12-15)
 
 ### 🐛 Bug Fixes
