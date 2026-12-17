@@ -11,7 +11,7 @@ $assetBase = getAssetBase(); ?>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="เสิร์ฟ">
 <title>Serve Display</title>
-<link rel="manifest" href="manifest.php?from=<?= urlencode($_SERVER['SCRIPT_NAME'] ?? '') ?>">
+<link rel="manifest" href="manifest.php?from=<?= rawurlencode($_SERVER['SCRIPT_NAME'] ?? '') ?>">
 <link rel="icon" type="image/png" href="<?= $assetBase ?>favicon.png">
 <link rel="apple-touch-icon" href="<?= $assetBase ?>icon-512.png">
 <style>
@@ -2329,8 +2329,14 @@ async function initSound() {
 
   // ปลดล็อก AudioContext เมื่อผู้ใช้กดครั้งแรก (browser autoplay policy)
   function _unlockAudio() {
-    if (soundSys.ctx && soundSys.ctx.state === 'suspended') {
+    if (!soundSys.ctx) return;
+    if (soundSys.ctx.state === 'suspended') {
       soundSys.ctx.resume().catch(() => {});
+    }
+    if (soundSys.ctx.state !== 'suspended') {
+      document.removeEventListener('click',      _unlockAudio, {capture: true});
+      document.removeEventListener('touchstart', _unlockAudio, {capture: true});
+      document.removeEventListener('keydown',    _unlockAudio, {capture: true});
     }
   }
   document.addEventListener('click',      _unlockAudio, {capture: true, passive: true});
