@@ -67,13 +67,13 @@ function kdsLogPath($cid, $date = null)
 
 function purgeOldKdsLogs($cid)
 {
-    $dir = kdsLogDir();
+    $dir     = kdsLogDir();
     $pattern = $dir . DIRECTORY_SEPARATOR . 'kds_cid' . (int)$cid . '_*.log';
-    $cutoff = strtotime('-7 days');
-    foreach (glob($pattern) as $file) {
-        if (filemtime($file) < $cutoff) {
-            @unlink($file);
-        }
+    $files   = glob($pattern) ?: [];
+    if (count($files) <= 7) return;
+    rsort($files); // filename = date → newest first
+    foreach (array_slice($files, 7) as $file) {
+        @unlink($file);
     }
 }
 
